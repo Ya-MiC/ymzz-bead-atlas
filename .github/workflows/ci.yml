@@ -38,6 +38,13 @@ jobs:
         with:
           node-version: "24"
           cache: pnpm
+      # DSH 插件的 Host 測試會真的呼叫 Python 引擎，需要 Python 3.10+ 和 Pillow
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm run test
