@@ -58,8 +58,8 @@ export function CreatePanel({ onCreated }: Props) {
     >
       <label className="field">
         <span>图片</span>
-        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        <span className="caption">PNG、JPEG、WebP 或 GIF，不超过 15 MB；只在本浏览器里处理。</span>
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="create-file-hint" disabled={busy} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <span id="create-file-hint" className="caption">PNG、JPEG、WebP 或 GIF，不超过 15 MB；只在本浏览器里处理。</span>
       </label>
       <div className="field-row">
         <label className="field">
