@@ -12,9 +12,9 @@ import { fromProject, newSession, toProject, type Session } from '../features/pr
 import { brandById } from '../engine/palettes.ts'
 
 const upcoming = [
-  { title: '裁切与预览', body: '上传后先裁切、对比不同尺寸和色数，再决定生成。' },
   { title: '多品牌材料', body: '一件作品分成几个部件，每个部件选自己的品牌和珠径。' },
   { title: '导出图纸', body: '导出 PNG 图纸、CSV 材料表，打印出来照着拼。' },
+  { title: '熨烫效果', body: '按熨烫程度预览成品的样子，提前知道颜色和孔洞会怎么变。' },
 ]
 
 type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: string } | { kind: 'error'; message: string }

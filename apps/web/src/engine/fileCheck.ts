@@ -23,7 +23,7 @@ export class InputError extends Error {
 }
 
 export function checkFile(size: number, head: Uint8Array): ImageKind {
-  if (size === 0) throw new InputError('empty', '檔案是空的')
+  if (size === 0) throw new InputError('empty', '文件是空的')
   if (size > MAX_BYTES) throw new InputError('too-large', '图片超过 15 MB，请先压缩')
   const kind = sniffImage(head)
   if (!kind) throw new InputError('unsupported', '只支持 PNG、JPEG、WebP、GIF 图片')

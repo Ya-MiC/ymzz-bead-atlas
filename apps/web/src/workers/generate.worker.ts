@@ -2,6 +2,7 @@
 import { checkDimensions, checkFile, InputError } from '../engine/fileCheck.ts'
 import { loadPalette } from '../engine/palettes.ts'
 import { runPipeline } from '../engine/pipeline.ts'
+import { clampCrop, fullCrop } from '../engine/crop.ts'
 import type { WorkerRequest, WorkerResponse } from './protocol.ts'
 
 // 重運算在這裡做，不阻塞主執行緒。取消＝主執行緒 terminate 這個 Worker（真的停止計算）。
@@ -25,7 +26,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (!ctx) throw new Error('无法建立画布')
     ctx.drawImage(bitmap, 0, 0)
     bitmap.close()
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    // 只取裁切範圍的像素（getImageData 直接截取，不重新取樣）
+    const crop = clampCrop(settings.crop ?? fullCrop(canvas.width, canvas.height), canvas.width, canvas.height)
+    const pixels = ctx.getImageData(crop.x, crop.y, crop.width, crop.height)
     mark('decoded')
     const palette = await loadPalette(settings.brandId)
     const result = runPipeline(pixels, settings, palette, (stage) => {
