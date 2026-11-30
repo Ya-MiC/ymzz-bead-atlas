@@ -2,7 +2,7 @@
 
 這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 在這些版本中**沒有修改**；SkillPay ZIP 的 `content_sha256` 維持 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54`。
 
-## 0.1.1 — 未發佈（開發中）：Beads, Yours Web 地基與本機編輯器（BY-001～BY-011）
+## 0.1.1 — 未發佈（開發中）：Beads, Yours Web 地基與本機編輯器（BY-001～BY-011，第三輪 BY-006b／BY-016a）
 
 依《Beads, Yours 總規格 v1.0-draft（2026-11-30）》第 21 章第一、二輪工單（BY-009 懸停場延到 0.1.6）。**DSH 插件程式碼、Python 引擎、色卡和 SkillPay ZIP 都沒有修改**；npm 套件名仍是 `@ymzz/bead-atlas`。新加的 `apps/`、`packages/`、`schemas/`、`tests/golden/` 都不在 npm `files` 白名單內，所以 0.1.1 的 npm tarball 與 0.1.0 相比只差版本號、README 和 `docs/DSH-PLUGIN.md`。
 
@@ -18,6 +18,9 @@
 - **BY-011 .byproj 專案檔**：匯出／匯入（`fflate` 0.8.3，MIT）。manifest 帶 sha256；擋 zip-slip（路徑白名單）、壓縮炸彈（串流計實際位元組）、竄改、缺檔、較新版本；同 id 匯入另存副本。格式見 `docs/LOCAL_VAULT.md`。
 - **端到端測試**：Playwright Chromium 1440 與 390：上傳→編輯→保存→重新整理→打開→匯出→匯入；同時監聽網路，斷言沒有跨網域請求、沒有任何非 GET 請求（首頁「不會把圖片發送到任何服務器」的守門條件）；取消、字級、4px 網格、減少動態。CI 新增 `node` 與 `e2e` 兩個 job，Python job 不變。
 - **文案與授權（法律審核）**：首頁隱私句改為「你的图片只在本浏览器里处理，本网站不会把图片发送到任何服务器。作品保存在你的设备上，可随时导出或删除。」；頁尾加品牌無關聯聲明；README 的 DSH 隱私說明限定為「本插件」；README 品牌列表寫全名；新增 `apps/web/THIRD_PARTY_NOTICES.md`。`NOTICE.md` 的無關聯聲明放在 `fix-coordinates-row` 分支，和 coordinates.csv 修正一起換 SkillPay 版本。
+- **第三輪：.byproj 隱私選項**：匯出專案檔時可選「不含原图」（預設）或「含原图」；預設的檔案只有 `manifest.json` 和 `project.json`，不帶 `sourceAssetId`。沒有原圖時「含原图」不可選。
+- **BY-006b 裁切與參數**：上傳後先預覽，可拖出裁切框、移動、拉角調整大小，也可用方向鍵（Shift 一次 10 像素）；預設「整张图」或「正方形」。可選色卡、寬度（格）、最多色數；即時顯示格數、豆數和實際尺寸（cm，按色卡珠徑）；高度超過 300 格不讓生成。Worker 只處理裁切範圍內的像素。
+- **BY-016a 單色卡匯出**：PNG 圖紙（標題、尺規每 5 格、每 10 格粗線、材料圖例；固定淺色列印主題，豆的顏色與畫面同一套繪製程式）、CSV 材料表（UTF-8 BOM、CRLF，防試算表公式注入）、JSON 圖紙數據（`beads-yours.pattern` v1：逐格色號＋材料表）。匯出的是編輯後的當前內容；e2e 逐格取樣 PNG 像素，與 JSON 色號的參考色比對，CSV／JSON 與畫面材料表逐列一致。
 - 根 `package.json` 新增 scripts：`typecheck:packages`、`test:packages`、`web:dev`、`web:build`、`web:test`、`typecheck:web`；新增 dev 依賴 `ajv`（MIT，只用於測試 schema）；新增 `pnpm-workspace.yaml`。第二輪新增 `web:e2e`。
 
 ## 0.1.0 — DSH 原生 GUI 插件（PR #2）
