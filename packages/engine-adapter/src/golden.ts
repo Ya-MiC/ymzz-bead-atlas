@@ -4,6 +4,7 @@ import { inflateSync } from 'node:zlib'
 import { join } from 'node:path'
 import { parsePaletteCsv, type EngineColor } from './palette.ts'
 import { LocalTsAdapter, type GeneratePatternResult } from './adapter.ts'
+import { resizeLanczosRgba } from './resize.ts'
 
 export interface Golden {
   fixture: string
@@ -12,6 +13,8 @@ export interface Golden {
   background: string
   width: number
   height: number
+  sourceWidth?: number
+  sourceHeight?: number
   pixelsRgbaDeflateBase64: string
   cells: Array<string | null>
   deltaE00: Array<number | null>
@@ -55,7 +58,10 @@ const close = (a: number, b: number, tol = 5e-5) => Math.abs(a - b) <= tol
 
 export async function diffGolden(repoRoot: string, golden: Golden): Promise<GoldenDiff> {
   const adapter = new LocalTsAdapter(loadPalettes(repoRoot))
-  const data = new Uint8Array(inflateSync(Buffer.from(golden.pixelsRgbaDeflateBase64, 'base64')))
+  const raw0 = new Uint8Array(inflateSync(Buffer.from(golden.pixelsRgbaDeflateBase64, 'base64')))
+  const sw = golden.sourceWidth ?? golden.width
+  const sh = golden.sourceHeight ?? golden.height
+  const data = resizeLanczosRgba({ width: sw, height: sh, data: raw0 }, golden.width, golden.height).data
   const ts = await adapter.generate({
     image: { width: golden.width, height: golden.height, data },
     width: golden.width,
@@ -102,7 +108,7 @@ export async function diffGolden(repoRoot: string, golden: Golden): Promise<Gold
   return {
     fixture: golden.fixture,
     brand: golden.brand,
-    size: `${golden.width}×${golden.height}`,
+    size: sw === golden.width && sh === golden.height ? `${golden.width}×${golden.height}` : `${sw}×${sh}→${golden.width}×${golden.height}`,
     cells: golden.cells.length,
     cellMismatches,
     firstMismatches: mismatches,
