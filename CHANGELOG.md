@@ -1,10 +1,10 @@
 # 變更紀錄 / Changelog
 
-這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 在這些版本中**沒有修改**；SkillPay ZIP 的 `content_sha256` 維持 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54`。
+這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 到 0.1.0 為止都沒有修改；0.1.1 修了 `convert.py` 的 coordinates.csv 空格列 `row` 欄位並補 `NOTICE.md` 無關聯聲明（PR #17），SkillPay ZIP 的 `content_sha256` 因此從 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54` 變成 `dbe45f683181e2fb0a6e12c6e7d4bd3e6993004d8b932dc321d5b333a927978e`。ZIP 本身不在 repo 裡（`dist/` 不追蹤），要不要重新產生並上傳 SkillPay 另行決定。
 
-## 0.1.1 — 未發佈（開發中）：Beads, Yours Web 地基與本機編輯器（BY-001～BY-011，第三輪 BY-006b／BY-016a）
+## 0.1.1 — 2026-11-30：Beads, Yours Web 地基與本機編輯器（BY-001～BY-011，第三輪 BY-006b／BY-016a）
 
-依《Beads, Yours 總規格 v1.0-draft（2026-11-30）》第 21 章第一、二輪工單（BY-009 懸停場延到 0.1.6）。**DSH 插件程式碼、Python 引擎、色卡和 SkillPay ZIP 都沒有修改**；npm 套件名仍是 `@ymzz/bead-atlas`。新加的 `apps/`、`packages/`、`schemas/`、`tests/golden/` 都不在 npm `files` 白名單內，所以 0.1.1 的 npm tarball 與 0.1.0 相比只差版本號、README 和 `docs/DSH-PLUGIN.md`。
+依《Beads, Yours 總規格 v1.0-draft（2026-11-30）》第 21 章第一、二輪工單（BY-009 懸停場延到 0.1.6）。**DSH 插件程式碼和色卡都沒有修改**；Python 引擎只改了一行（見下方 coordinates.csv）；npm 套件名仍是 `@ymzz/bead-atlas`。新加的 `apps/`、`packages/`、`schemas/`、`tests/golden/` 都不在 npm `files` 白名單內，所以 0.1.1 的 npm tarball 與 0.1.0 相比只差 `package.json`（版本號）、`README.md`、`docs/DSH-PLUGIN.md`、`scripts/convert.py` 和 `NOTICE.md`。
 
 - **BY-001 一致性稽核**：修正 README 和 `docs/DSH-PLUGIN.md` 中「尚未發佈到 npm／`private: true`」的錯誤描述（0.1.0 已於 2026-11-29 發佈）。新增 `AGENTS.md` 和 `docs/audit/BY-001-repo-audit.md`。另外發現 Python `coordinates.csv` 空格列的 `row` 欄位錯誤，已記錄，未修改。
 - **BY-004 資料模型**：新增 `packages/domain`（Project／PartGroup／Palette／PressProfile 型別、驗證、序列化、版本遷移）和 `schemas/*.schema.json`（JSON Schema 2020-12）。一個作品可以有多個部件，每個部件可用不同珠徑；28 個測試。
@@ -21,6 +21,7 @@
 - **第三輪：.byproj 隱私選項**：匯出專案檔時可選「不含原图」（預設）或「含原图」；預設的檔案只有 `manifest.json` 和 `project.json`，不帶 `sourceAssetId`。沒有原圖時「含原图」不可選。
 - **BY-006b 裁切與參數**：上傳後先預覽，可拖出裁切框、移動、拉角調整大小，也可用方向鍵（Shift 一次 10 像素）；預設「整张图」或「正方形」。可選色卡、寬度（格）、最多色數；即時顯示格數、豆數和實際尺寸（cm，按色卡珠徑）；高度超過 300 格不讓生成。Worker 只處理裁切範圍內的像素。
 - **BY-016a 單色卡匯出**：PNG 圖紙（標題、尺規每 5 格、每 10 格粗線、材料圖例；固定淺色列印主題，豆的顏色與畫面同一套繪製程式）、CSV 材料表（UTF-8 BOM、CRLF，防試算表公式注入）、JSON 圖紙數據（`beads-yours.pattern` v1：逐格色號＋材料表）。匯出的是編輯後的當前內容；e2e 逐格取樣 PNG 像素，與 JSON 色號的參考色比對，CSV／JSON 與畫面材料表逐列一致。
+- **coordinates.csv 空格列修正（PR #17）**：`scripts/convert.py` 輸出的 `coordinates.csv` 中，空格那幾列的 `row` 欄位之前寫錯，已修正並加回歸測試；`NOTICE.md` 新增 §5 品牌、Bead Grid Studio、DeepSeek／DSH 無關聯聲明（中英文）。這會改變 SkillPay ZIP 的 `content_sha256`（見文件開頭）。
 - 根 `package.json` 新增 scripts：`typecheck:packages`、`test:packages`、`web:dev`、`web:build`、`web:test`、`typecheck:web`；新增 dev 依賴 `ajv`（MIT，只用於測試 schema）；新增 `pnpm-workspace.yaml`。第二輪新增 `web:e2e`。
 
 ## 0.1.0 — DSH 原生 GUI 插件（PR #2）

@@ -60,6 +60,8 @@ python scripts/convert.py "圖片路徑" --output "輸出資料夾" --preset "�
 | `docs/product.md` | 產品定義與商業化 |
 | `docs/evidence.md` | REA 取證紀錄與參考對照 |
 | `NOTICE.md` | 第三方來源與授權 |
+| `dsh-plugin/` | DSH 圖形介面插件（npm `@ymzz/bead-atlas`） |
+| `apps/web/`、`packages/`、`schemas/` | Beads, Yours 網頁版（開發中，私有，不在 npm 包和 SkillPay ZIP 裡） |
 
 ## 6. 商業化定位
 
@@ -75,7 +77,7 @@ MIT。色卡資料來自 maxcleme/beadcolors（MIT），逐檔雜湊與完整授
 
 上面的 Skill 用法不變。另外，這個倉庫也是一個 DSH（DeepSeek Harness）插件包，套件名 `@ymzz/bead-atlas`：裝好後，DSH 左側導航會出現「拼豆圖譜」，選圖、調設定、生成、預覽、改色、下載都在圖形介面完成，不需要敲命令。
 
-> 目前狀態：已在 Linux 上的 DSH Web 0.2.2-rc.5 實測（安裝、生成、互動圖紙、改色重生、下載、重新啟動後保留紀錄）。DSH 桌面版、macOS、Windows 尚未實測。`@ymzz/bead-atlas@0.1.0` 已於 2026-11-29 發佈到 npm（public），可直接用「方法 A」；想用倉庫最新程式碼時用「方法 B」本機打包安裝。最新發佈版本以 <https://www.npmjs.com/package/@ymzz/bead-atlas> 為準。
+> 目前狀態：已在 Linux 上的 DSH Web 0.2.2-rc.5 實測（安裝、生成、互動圖紙、改色重生、下載、重新啟動後保留紀錄）。DSH 桌面版、macOS、Windows 尚未實測。`@ymzz/bead-atlas` 自 0.1.0（2026-11-29）起發佈在 npm（public），可直接用「方法 A」；想用倉庫最新程式碼時用「方法 B」本機打包安裝。最新發佈版本以 <https://www.npmjs.com/package/@ymzz/bead-atlas> 為準。
 
 ### 8.1 需要的環境
 
@@ -159,3 +161,15 @@ dsh plugin --profile web remove @ymzz/bead-atlas
 8. **圖片會不會上傳到網路**：本插件不會把圖片傳到網路。圖片只在本機 DSH 與本機磁碟之間流動，轉換由本機 Python 完成。DSH 本身或你在 DSH 裡使用的 AI 模型如何處理資料，請看 DSH 的說明。
 
 技術細節、安全邊界與已知限制見 [`docs/DSH-PLUGIN.md`](docs/DSH-PLUGIN.md)；每個版本做了什麼見 [`CHANGELOG.md`](CHANGELOG.md)。
+
+## 9. Beads, Yours 網頁版（開發中）
+
+`apps/web` 是免安裝的網頁版：在瀏覽器裡上傳圖片、裁切、選色卡生成圖紙，用畫筆／橡皮／吸管編輯，作品存在本機瀏覽器（IndexedDB），可匯出 PNG、CSV、JSON 和 `.byproj` 專案檔。圖片只在瀏覽器裡處理，不會傳到任何伺服器。**目前沒有公開部署**，要在本機啟動：
+
+```bash
+pnpm install
+pnpm run web:dev      # 開發伺服器
+pnpm run web:e2e      # Playwright 端到端測試（1440 與 390 寬）
+```
+
+格式說明見 [`docs/EXPORT_FORMATS.md`](docs/EXPORT_FORMATS.md) 和 [`docs/LOCAL_VAULT.md`](docs/LOCAL_VAULT.md)。
