@@ -1,0 +1,137 @@
+/*
+ * Beads, Yours design tokens — UI 唯一真源（BY-003）。
+ * 來源：規格 §12.3 色盤（取自自有 ymzz-loop），字級階梯取自自有 ymzz-wenrun-design-skill
+ * loop-editorial（MIT），規則參考 Ludi-Herry 設計規範（只取原則，未複製檔案）。
+ * 規則：4px 間距網格；每頁主要字級 ≤ 4 級（長展示頁 ≤ 6）；12px 下限；相鄰字級差 ≥ 4px；
+ * 數字一律等寬（tabular-nums）；面板平面，陰影只給真浮層。
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand palette（裝飾／輔助面，不用於正文文字） */
+  --by-sky: #b9ddf1;
+  --by-lotus: #f4dde7;
+  --by-paper: #f8f6ef;
+  --by-lilac: #cdbfe0;
+  --by-sage: #b7c8a8;
+  --by-cream: #e8e3cc;
+  --by-tea: #cbbf9e;
+  --by-cocoa: #a38e7a;
+
+  /* Semantic colors（對比度見 docs/DESIGN_SYSTEM.md） */
+  --by-bg: #ece7dc;
+  --by-surface: #f8f6ef;
+  --by-canvas: #e8e3cc;
+  --by-text: #3d3833;
+  --by-text-secondary: #6e675e;
+  --by-text-muted: #81786e; /* 4.0:1，只用於圖示／邊框，不用於文字 */
+  --by-border: rgba(61, 56, 51, 0.12);
+  --by-border-strong: rgba(61, 56, 51, 0.22);
+  --by-focus: #3d3833;
+  --by-action: #3d3833;
+  --by-action-text: #f8f6ef;
+  --by-selection: rgba(185, 221, 241, 0.55);
+  --by-notice: #b9ddf1;
+  --by-danger: #a3352b;
+  --by-grid-empty-a: rgba(61, 56, 51, 0.03);
+  --by-grid-empty-b: rgba(61, 56, 51, 0.08);
+  --by-bead-highlight: rgba(255, 255, 255, 0.55);
+
+  /* Spacing: 4px scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius（4px 倍數；巢狀圓角：內層 = 外層 − 內距，見 DESIGN_SYSTEM.md） */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Motion（與 ymzz-loop / 文潤 ink 曲線一致） */
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 240ms;
+  --duration-panel: 400ms;
+
+  /* Type ladder（手機 → 1440 流體；四捨五入到整數 px）
+     xs 12→13 · base 16→17 · lg 20→21 · xl 24→28 · 2xl 28→40 · 3xl 36→64
+     App 介面只用 xs / base / lg / 2xl 四級；長展示頁最多再加 xl、3xl（共 6 級）。 */
+  --t-xs: round(nearest, clamp(0.75rem, calc(0.75rem + 1 * (100vw - 360px) / 1080), 0.8125rem), 1px);
+  --t-base: round(nearest, clamp(1rem, calc(1rem + 1 * (100vw - 360px) / 1080), 1.0625rem), 1px);
+  --t-lg: round(nearest, clamp(1.25rem, calc(1.25rem + 1 * (100vw - 360px) / 1080), 1.3125rem), 1px);
+  --t-xl: round(nearest, clamp(1.5rem, calc(1.5rem + 4 * (100vw - 360px) / 1080), 1.75rem), 1px);
+  --t-2xl: round(nearest, clamp(1.75rem, calc(1.75rem + 12 * (100vw - 360px) / 1080), 2.5rem), 1px);
+  --t-3xl: round(nearest, clamp(2.25rem, calc(2.25rem + 28 * (100vw - 360px) / 1080), 4rem), 1px);
+  --lh-tight: 1.2;
+  --lh-body: 1.6;
+
+  /* Typography：全部無襯線（使用者 11-29 指定）；Fraunces 只作選用展示字，不預設 */
+  --font-display: 'Inter', 'Noto Sans SC', 'Noto Sans TC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-ui: 'Inter', 'Noto Sans SC', 'Noto Sans TC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Layout */
+  --page-max: 1120px;
+  --tap-min: 44px;
+  --shadow-overlay: 0 8px 24px rgba(61, 56, 51, 0.16);
+}
+
+/* 不支援 CSS round() 的瀏覽器退回未取整的 clamp */
+@supports not (width: round(nearest, 1px, 1px)) {
+  :root {
+    --t-xs: clamp(0.75rem, calc(0.75rem + 1 * (100vw - 360px) / 1080), 0.8125rem);
+    --t-base: clamp(1rem, calc(1rem + 1 * (100vw - 360px) / 1080), 1.0625rem);
+    --t-lg: clamp(1.25rem, calc(1.25rem + 1 * (100vw - 360px) / 1080), 1.3125rem);
+    --t-xl: clamp(1.5rem, calc(1.5rem + 4 * (100vw - 360px) / 1080), 1.75rem);
+    --t-2xl: clamp(1.75rem, calc(1.75rem + 12 * (100vw - 360px) / 1080), 2.5rem);
+    --t-3xl: clamp(2.25rem, calc(2.25rem + 28 * (100vw - 360px) / 1080), 4rem);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --by-bg: #2a241d;
+    --by-surface: #352e25;
+    --by-canvas: #3d352b;
+    --by-text: #e6e1d5;
+    --by-text-secondary: #b3ac9f;
+    --by-text-muted: #9c948a;
+    --by-border: rgba(230, 225, 213, 0.12);
+    --by-border-strong: rgba(230, 225, 213, 0.22);
+    --by-focus: #e6e1d5;
+    --by-action: #e6e1d5;
+    --by-action-text: #2a241d;
+    --by-danger: #e8968c;
+    --by-grid-empty-a: rgba(230, 225, 213, 0.03);
+    --by-grid-empty-b: rgba(230, 225, 213, 0.08);
+    --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --by-bg: #2a241d;
+  --by-surface: #352e25;
+  --by-canvas: #3d352b;
+  --by-text: #e6e1d5;
+  --by-text-secondary: #b3ac9f;
+  --by-text-muted: #9c948a;
+  --by-border: rgba(230, 225, 213, 0.12);
+  --by-border-strong: rgba(230, 225, 213, 0.22);
+  --by-focus: #e6e1d5;
+  --by-action: #e6e1d5;
+  --by-action-text: #2a241d;
+  --by-danger: #e8968c;
+  --by-grid-empty-a: rgba(230, 225, 213, 0.03);
+  --by-grid-empty-b: rgba(230, 225, 213, 0.08);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
