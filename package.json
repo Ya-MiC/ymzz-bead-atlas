@@ -10,7 +10,13 @@
   },
   "homepage": "https://github.com/Ya-MiC/ymzz-bead-atlas#readme",
   "bugs": "https://github.com/Ya-MiC/ymzz-bead-atlas/issues",
-  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "perler-beads", "bead-pattern"],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "perler-beads",
+    "bead-pattern"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -67,7 +73,8 @@
     "web:dev": "pnpm --filter @ymzz/bead-web dev",
     "web:build": "pnpm --filter @ymzz/bead-web build",
     "web:test": "pnpm --filter @ymzz/bead-web test",
-    "typecheck:web": "pnpm --filter @ymzz/bead-web typecheck"
+    "typecheck:web": "pnpm --filter @ymzz/bead-web typecheck",
+    "web:e2e": "pnpm --filter @ymzz/bead-web e2e"
   },
   "dependencies": {
     "@deepseek-ai/dsh-home-paths": "0.2.2-rc.5"

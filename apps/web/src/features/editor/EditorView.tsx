@@ -150,7 +150,7 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
           <select value={color} onChange={(e) => { setColor(e.target.value); setTool('brush') }} aria-label="画笔颜色">
             {palette.map((p) => (
               <option key={p.code} value={p.code}>
-                {p.code} {p.name}
+                {p.name && p.name !== p.code ? `${p.code} ${p.name}` : p.code}
               </option>
             ))}
           </select>
@@ -180,8 +180,8 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
               <li key={c.code}>
                 <button type="button" className="material-row" aria-pressed={color === c.code} onClick={() => { setColor(c.code); setTool('brush') }}>
                   <span className="swatch" style={{ background: byCode.get(c.code)?.hex }} aria-hidden="true" />
-                  <span className="code">{c.code}</span>
-                  <span className="name">{byCode.get(c.code)?.name}</span>
+                  <span className="mat-code">{c.code}</span>
+                  <span className="name">{byCode.get(c.code)?.name !== c.code ? byCode.get(c.code)?.name : ''}</span>
                   <span className="num">{c.count}</span>
                 </button>
               </li>

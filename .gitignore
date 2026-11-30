@@ -6,3 +6,5 @@ __pycache__/
 node_modules/
 dsh-plugin/lib/
 *.tgz
+test-results/
+playwright-report/
