@@ -26,3 +26,48 @@ jobs:
           path: dist/ymzz-bead-atlas.zip
           if-no-files-found: error
           retention-days: 30
+
+  node:
+    # DSH 插件、workspace 套件（domain／engine-adapter／local-vault）和 apps/web 的型別檢查、單元測試與建置
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run build
+      - run: pnpm run typecheck:packages
+      - run: pnpm run test:packages
+      - run: pnpm run typecheck:web
+      - run: pnpm run web:test
+      - run: pnpm run web:build
+
+  e2e:
+    # Playwright Chromium：1440 與 390 兩種寬度的完整流程，含「不上傳」網路監聽
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    needs: node
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ymzz/bead-web exec playwright install --with-deps chromium
+      - run: pnpm run web:e2e
+        env:
+          CI: "true"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-traces
+          path: test-results/e2e
+          retention-days: 7
