@@ -470,7 +470,7 @@ def convert(args):
         if cell is None:
             coordinate_rows.append(
                 {
-                    "row": (len(coordinate_rows) % width) + 1,
+                    "row": (len(coordinate_rows) // width) + 1,
                     "column": (len(coordinate_rows) % width) + 1,
                     "source_hex": "",
                     "source_rgb": "",

@@ -119,6 +119,10 @@ class ConversionTests(unittest.TestCase):
             self.assertEqual(len(rows), 8)
             self.assertEqual(rows[0]["code"], "F5")
             self.assertEqual(rows[-1]["code"], "")
+            # 空格（透明）也要寫正確的列／欄：第 8 格在第 2 列第 4 欄
+            self.assertEqual((rows[-1]["row"], rows[-1]["column"]), ("2", "4"))
+            for index, row in enumerate(rows):
+                self.assertEqual((int(row["row"]), int(row["column"])), (index // 4 + 1, index % 4 + 1))
 
     def test_override_marks_user_origin(self):
         with tempfile.TemporaryDirectory() as folder:
