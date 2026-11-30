@@ -38,6 +38,7 @@ export function App() {
   const [save, setSave] = useState<SaveState>({ kind: 'idle' })
   const [libraryKey, setLibraryKey] = useState(0)
   const [openError, setOpenError] = useState('')
+  const [exportError, setExportError] = useState('')
   const pendingSource = useRef<Blob | null>(null)
   const savedRevision = useRef(0)
 
@@ -48,6 +49,7 @@ export function App() {
     setTitle(s.title)
     setRevDirty(isNew)
     setSave({ kind: 'idle' })
+    setExportError('')
   }, [])
 
   const onCreated = useCallback((r: CreateResult) => open(sessionFromResult(r), r.file, true), [open])
@@ -94,6 +96,7 @@ export function App() {
 
   const doExport = useCallback(async () => {
     if (!session) return
+    setExportError('')
     try {
       const nextTitle = title.trim() || '未命名作品'
       const assets = []
@@ -108,7 +111,7 @@ export function App() {
       const zip = await exportByproj(project, assets, 'Beads, Yours 0.1.1')
       downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), safeFilename(nextTitle, 'byproj'))
     } catch (e) {
-      setSave({ kind: 'error', message: e instanceof Error ? e.message : String(e) })
+      setExportError(e instanceof Error ? e.message : String(e))
     }
   }, [session, title])
 
@@ -188,6 +191,11 @@ export function App() {
             {save.kind === 'error' ? (
               <p className="state state-error" role="alert">
                 没有保存：{save.message}
+              </p>
+            ) : null}
+            {exportError ? (
+              <p className="state state-error" role="alert">
+                没有导出：{exportError}
               </p>
             ) : null}
           </section>

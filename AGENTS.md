@@ -66,5 +66,9 @@
 - Root package `@ymzz/bead-atlas` is the DSH plugin; npm `latest` = 0.1.0 (published 2026-11-29). `files` is a whitelist: `apps/`, `packages/`, `schemas/` and `tests/` are not shipped in the npm tarball.
 - `packageManager` is `pnpm@11.28.5`; lockfile v9; Node 24.
 - The SkillPay ZIP (`scripts/package.py`) packs SKILL.md, LICENSE, NOTICE.md, requirements.txt, scripts/convert.py, brands.json, presets, docs/product.md, docs/evidence.md, docs/rea-analysis-summary.json and the CSV palettes. Editing any of these changes the ZIP `content_sha256`; do it only in a dedicated, approved PR.
-- Palettes: 15 brands/series, 2,093 colours, from maxcleme/beadcolors (MIT) — screen reference values, not manufacturer guarantees.
+- Palettes: 15 brands/series, 2,093 colours, from maxcleme/beadcolors (MIT) — screen reference values, not manufacturer guarantees. Count non-empty CSV lines, not `wc -l` (13 files lack a trailing newline → 2,080).
+- Workspace: `packages/domain` (types, validation, JSON Schema in `schemas/`), `packages/engine-adapter` (TS port of convert.py + Pillow-exact LANCZOS), `packages/local-vault` (IndexedDB vault + `.byproj`), `apps/web` (Vite + React). All private; none is published.
+- Checks: `pnpm run typecheck && pnpm test` (DSH plugin), `pnpm run typecheck:packages && pnpm run test:packages`, `pnpm run typecheck:web && pnpm run web:test && pnpm run web:build`, `pnpm run web:e2e` (Playwright Chromium 1440/390), `python -m unittest discover -s tests`. CI runs all of them.
+- Privacy line on the web app is legal-reviewed and is guarded by the e2e network check (no cross-origin, no non-GET requests). Do not add telemetry, analytics, external fonts or CDNs.
+- Bundled third-party code for the web app is listed in `apps/web/THIRD_PARTY_NOTICES.md`; update it when adding a runtime dependency.
 
