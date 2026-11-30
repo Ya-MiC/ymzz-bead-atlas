@@ -7,6 +7,8 @@ export interface GenerateSettings {
   height: number
   maxColors: number
   background: string
+  /** 原圖像素座標的裁切框；省略＝整張 */
+  crop?: import('./crop.ts').Crop
 }
 
 export type Stage = 'reading' | 'decoding' | 'resizing' | 'matching'

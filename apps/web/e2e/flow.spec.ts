@@ -50,7 +50,7 @@ test('upload → edit → save → reload → export → import, with no network
   // 上傳 → Worker 生成
   await page.locator('input[type="file"][accept^="image/"]').setInputFiles(IMAGE)
   await page.getByLabel('宽度（格）').fill('32')
-  await page.getByLabel('最多色数').fill('12')
+  await page.getByLabel('最多色数', { exact: true }).fill('12')
   await page.getByRole('button', { name: '生成图纸' }).click()
   await expect(page.getByLabel('作品名称')).toHaveValue('resize-photo-48', { timeout: 20_000 })
   await expect(page.getByTestId('save-status')).toHaveText('有未保存的修改')
