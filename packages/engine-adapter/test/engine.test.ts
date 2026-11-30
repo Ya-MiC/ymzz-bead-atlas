@@ -12,6 +12,8 @@ import {
   srgbToLab,
 } from '../src/index.ts'
 import { diffGolden, listGoldens, loadPalettes } from '../src/golden.ts'
+import { gridSize, premultiply, resizeLanczosRgba, unpremultiply } from '../src/resize.ts'
+import { inflateSync } from 'node:zlib'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 
@@ -118,7 +120,7 @@ describe('LocalTsAdapter', () => {
 
 describe('golden: Python convert.py vs TypeScript port', () => {
   const goldens = listGoldens(root)
-  it('has fixtures', () => expect(goldens.length).toBeGreaterThanOrEqual(9))
+  it('has fixtures', () => expect(goldens.length).toBeGreaterThanOrEqual(14))
   it.each(goldens.map((g) => [g.fixture, g] as const))('%s matches cell by cell', async (_name, golden) => {
     const d = await diffGolden(root, golden)
     expect(d.firstMismatches).toEqual([])
@@ -127,4 +129,31 @@ describe('golden: Python convert.py vs TypeScript port', () => {
     expect(d.metricsEqual).toBe(true)
     expect(d.maxDeltaDiff).toBeLessThanOrEqual(5e-5)
   }, 60_000)
+})
+
+describe('LANCZOS resize matches Pillow byte for byte', () => {
+  const resizeCases = listGoldens(root).filter((g) => (g as { resizedRgbaDeflateBase64?: string }).resizedRgbaDeflateBase64)
+  it('has resize fixtures for both pass orders and upscaling', () => expect(resizeCases.length).toBeGreaterThanOrEqual(5))
+  it.each(resizeCases.map((g) => [g.fixture, g] as const))('%s', (_n, g) => {
+    const src = new Uint8Array(inflateSync(Buffer.from(g.pixelsRgbaDeflateBase64, 'base64')))
+    const want = new Uint8Array(inflateSync(Buffer.from((g as unknown as { resizedRgbaDeflateBase64: string }).resizedRgbaDeflateBase64, 'base64')))
+    const got = resizeLanczosRgba({ width: g.sourceWidth!, height: g.sourceHeight!, data: src }, g.width, g.height).data
+    let diff = 0
+    for (let i = 0; i < want.length; i++) if (want[i] !== got[i]) diff++
+    expect(got.length).toBe(want.length)
+    expect(diff).toBe(0)
+  })
+  it('premultiply/unpremultiply keep opaque and fully transparent pixels', () => {
+    const px = new Uint8Array([10, 20, 30, 255, 10, 20, 30, 0, 200, 100, 50, 128])
+    const back = unpremultiply(premultiply(px))
+    expect([...back.slice(0, 4)]).toEqual([10, 20, 30, 255])
+    expect([...back.slice(4, 8)]).toEqual([0, 0, 0, 0])
+    expect(back[11]).toBe(128)
+  })
+  it('follows convert.py grid size rules', () => {
+    expect(gridSize(220, 160)).toEqual({ width: 48, height: 35 })
+    expect(gridSize(220, 160, 30)).toEqual({ width: 30, height: 22 })
+    expect(gridSize(220, 160, 0, 40)).toEqual({ width: 55, height: 40 })
+    expect(() => gridSize(10, 10, 301)).toThrow()
+  })
 })

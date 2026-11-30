@@ -2,8 +2,8 @@
 
 用法：python scripts/golden/make_golden.py
 輸出：tests/golden/images/*.png（原圖）與 tests/golden/*.golden.json（Python 引擎結果）。
-圖片尺寸＝網格尺寸，所以 convert.py 的 LANCZOS 縮放是恆等（Pillow 同尺寸 resize 直接 copy），
-比對只檢驗顏色匹配與統計，不檢驗縮放演算法（縮放在 BY-006 Worker 另測）。
+`resize-*` 以外的 fixture：圖片尺寸＝網格尺寸，LANCZOS 縮放是恆等，只比對顏色匹配與統計。
+`resize-*` fixture（BY-006）：原圖大於網格，比對 Pillow LANCZOS（含 RGBA 預乘）與 TS 移植。
 """
 import base64
 import csv
@@ -16,7 +16,7 @@ import tempfile
 import zlib
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 CONVERT = ROOT / "scripts" / "convert.py"
@@ -108,27 +108,50 @@ def dense_200():
     return im
 
 
-CASES = [
-    ("logo", logo, "mard", 32),
-    ("portrait-transparent", portrait, "perler", 16),
-    ("transparent-edges", transparent_edges, "hama", 8),
-    ("gradient", gradient, "artkal_s", 0),
-    ("line-art", line_art, "mard", 4),
-    ("flat-text", flat_text, "hama_mini", 32),
-    ("extreme-aspect", extreme_aspect, "perler_mini", 12),
-    ("noise-photo", noise_photo, "mard", 24),
-    ("dense-200", dense_200, "artkal_s", 32),
-]
 
 
-def run_case(name, factory, brand, max_colors):
+def big_photo():
+    # 220×160：平滑漸層＋高頻條紋＋半透明圓，用來測縮放
+    im = Image.new("RGBA", (220, 160))
+    px = im.load()
+    for y in range(160):
+        for x in range(220):
+            r = int(128 + 120 * math.sin(x / 11.0))
+            g = int(128 + 120 * math.cos(y / 7.0))
+            b = (x * 3 + y * 5) % 256
+            a = 255
+            if (x - 160) ** 2 + (y - 60) ** 2 < 40 ** 2:
+                a = 90 + (x + y) % 120
+            if x < 30 and y % 4 < 2:
+                r, g, b = 10, 10, 10
+            px[x, y] = (r, g, b, a)
+    return im
+
+
+def tall_logo():
+    # 60×300：高度縮得比寬度多兩倍以上，走 Pillow「先垂直後水平」路徑
+    im = Image.new("RGBA", (60, 300), (255, 255, 255, 0))
+    d = ImageDraw.Draw(im)
+    for i in range(0, 300, 30):
+        d.ellipse((5, i + 2, 55, i + 28), fill=(30 + i % 200, 90, 200 - i % 150, 255))
+    return im
+
+
+def run_case(name, factory, brand, max_colors, grid=None):
     image = factory()
     path = IMAGES / f"{name}.png"
     image.save(path, optimize=True)
     with Image.open(path) as opened:
         rgba = opened.convert("RGBA")
-        width, height = rgba.size
+        src_width, src_height = rgba.size
         raw = rgba.tobytes()
+    width, height = grid or (src_width, src_height)
+    resized_b64 = None
+    if (width, height) != (src_width, src_height):
+        # 與 convert.py 同一步驟：exif_transpose → RGBA → LANCZOS
+        with Image.open(path) as opened:
+            resized = ImageOps.exif_transpose(opened).convert("RGBA").resize((width, height), Image.Resampling.LANCZOS)
+            resized_b64 = base64.b64encode(zlib.compress(resized.tobytes(), 9)).decode("ascii")
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "out"
         subprocess.run(
@@ -151,7 +174,10 @@ def run_case(name, factory, brand, max_colors):
         "background": usage["settings"]["background"],
         "width": width,
         "height": height,
+        "sourceWidth": src_width,
+        "sourceHeight": src_height,
         "pixelsRgbaDeflateBase64": base64.b64encode(zlib.compress(raw, 9)).decode("ascii"),
+        **({"resizedRgbaDeflateBase64": resized_b64} if resized_b64 else {}),
         "cells": cells,
         "deltaE00": deltas,
         "materials": [{"code": m["code"], "count": m["bead_count"], "referenceHex": m["reference_hex"]} for m in usage["materials"]],
@@ -165,6 +191,24 @@ def run_case(name, factory, brand, max_colors):
     }
     (OUT / f"{name}.golden.json").write_text(json.dumps(golden, ensure_ascii=False) + "\n", encoding="utf-8")
     return name, width, height, golden["metrics"]
+
+
+CASES = [
+    ("logo", logo, "mard", 32),
+    ("portrait-transparent", portrait, "perler", 16),
+    ("transparent-edges", transparent_edges, "hama", 8),
+    ("gradient", gradient, "artkal_s", 0),
+    ("line-art", line_art, "mard", 4),
+    ("flat-text", flat_text, "hama_mini", 32),
+    ("extreme-aspect", extreme_aspect, "perler_mini", 12),
+    ("noise-photo", noise_photo, "mard", 24),
+    ("dense-200", dense_200, "artkal_s", 32),
+    ("resize-photo-48", big_photo, "mard", 24, (48, 35)),
+    ("resize-photo-up-300", logo, "perler", 8, (100, 100)),
+    ("resize-tall-12x60", tall_logo, "hama", 12, (12, 60)),
+    ("resize-tall-vfirst-20x20", tall_logo, "hama", 12, (20, 20)),
+    ("resize-dense-200-to-64", dense_200, "artkal_s", 32, (64, 64)),
+]
 
 
 def main():
