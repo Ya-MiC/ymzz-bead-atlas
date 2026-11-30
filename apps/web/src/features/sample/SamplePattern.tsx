@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { generateSample } from './samplePattern.ts'
-import { PatternCanvas } from './PatternCanvas.tsx'
+import { PatternCanvas } from '../../editor/PatternCanvas.tsx'
+import { staticSource } from '../../editor/source.ts'
 
 type State =
   | { status: 'loading' }
@@ -34,17 +35,21 @@ export function SamplePattern() {
       </div>
     )
 
-  const { result } = state
+  return <SampleView result={state.result} />
+}
+
+function SampleView({ result }: { result: Awaited<ReturnType<typeof generateSample>> }) {
+  const source = useMemo(() => staticSource(result.width, result.height, result.cells, result.hex), [result])
   return (
     <div className="sample">
       <figure className="sample-figure">
+        <div className="pattern-scroll">
         <PatternCanvas
-          width={result.width}
-          height={result.height}
-          cells={result.cells}
-          hex={result.hex}
+          source={source}
+          cell={16}
           label={`示例图纸：${result.width}×${result.height} 格，${result.metrics.usedColors} 种 MARD 色号`}
         />
+        </div>
         <figcaption className="caption">
           示例图：程序绘制的小花，{result.width}×{result.height} 格，MARD 色卡，最多 6 色。屏幕颜色是参考值，与实物豆会有差异。
         </figcaption>

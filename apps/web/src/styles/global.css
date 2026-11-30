@@ -69,13 +69,6 @@ main { display: grid; gap: var(--space-4); }
 
 .sample { display: grid; gap: var(--space-6); grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 .sample-figure { display: grid; gap: var(--space-3); justify-items: start; }
-.pattern-canvas {
-  display: block; max-width: 100%; height: auto !important;
-  padding: var(--space-3);
-  background: var(--by-canvas);
-  border-radius: var(--radius-lg); /* 外層 panel 24 − 內距 ≈ 16，巢狀圓角 */
-  box-sizing: content-box;
-}
 .sample-side { display: grid; gap: var(--space-4); min-width: 0; }
 .caption { font-size: var(--t-xs); color: var(--by-text-secondary); text-align: left; }
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
@@ -121,7 +114,7 @@ main { display: grid; gap: var(--space-4); }
 @media (max-width: 767px) {
   .hero { padding: var(--space-8) 0 var(--space-4); }
   .panel { padding: var(--space-4); border-radius: var(--radius-lg); }
-  .pattern-canvas { border-radius: var(--radius-md); }
+  .pattern-scroll { border-radius: var(--radius-md); }
   .sample { grid-template-columns: minmax(0, 1fr); }
   .cards { grid-template-columns: minmax(0, 1fr); }
 }
@@ -129,3 +122,9 @@ main { display: grid; gap: var(--space-4); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
 }
+
+/* PatternCanvas（BY-007）：兩層 canvas 疊放 */
+.pattern-scroll { max-width: 100%; box-sizing: border-box; justify-self: stretch; overflow: auto; padding: var(--space-3); background: var(--by-canvas); border-radius: var(--radius-lg); overscroll-behavior: contain; }
+.pattern-stack { position: relative; }
+.pattern-layer { position: absolute; inset: 0; display: block; }
+.pattern-overlay.is-editable { touch-action: none; cursor: crosshair; }
