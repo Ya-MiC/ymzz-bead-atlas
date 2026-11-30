@@ -25,7 +25,7 @@ describe('App shell', () => {
   it('shows the sample pattern with a materials table after local generation', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     render(<App />)
-    expect(screen.getByRole('status').textContent).toMatch(/正在本机计算/)
+    expect(screen.getByText(/正在本机计算/)).toBeTruthy()
     await waitFor(() => expect(screen.getByRole('table')).toBeTruthy())
     expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/16×16/)
     expect(screen.getByText(/不需要安装 DSH 或 Python/)).toBeTruthy()

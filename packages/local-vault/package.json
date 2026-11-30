@@ -1,0 +1,18 @@
+{
+  "name": "@ymzz/bead-local-vault",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Beads, Yours local vault: IndexedDB project/asset storage (idb) and .byproj ZIP import/export.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ymzz/bead-domain": "workspace:*",
+    "idb": "8.0.4"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8"
+  }
+}
