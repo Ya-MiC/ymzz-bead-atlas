@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { exportByproj, VaultError } from '@ymzz/bead-local-vault'
 import { ImportButton } from '../features/library/ImportButton.tsx'
 import { downloadBlob, safeFilename } from '../features/project/download.ts'
+import { ExportPanel, type ExportRequest } from '../features/export/ExportPanel.tsx'
 import { SamplePattern } from '../features/sample/SamplePattern.tsx'
 import { CreatePanel, type CreateResult } from '../features/create/CreatePanel.tsx'
 import { EditorView } from '../features/editor/EditorView.tsx'
@@ -39,6 +40,7 @@ export function App() {
   const [libraryKey, setLibraryKey] = useState(0)
   const [openError, setOpenError] = useState('')
   const [exportError, setExportError] = useState('')
+  const [exportOpen, setExportOpen] = useState(false)
   const pendingSource = useRef<Blob | null>(null)
   const savedRevision = useRef(0)
 
@@ -50,6 +52,7 @@ export function App() {
     setRevDirty(isNew)
     setSave({ kind: 'idle' })
     setExportError('')
+    setExportOpen(false)
   }, [])
 
   const onCreated = useCallback((r: CreateResult) => open(sessionFromResult(r), r.file, true), [open])
@@ -94,26 +97,33 @@ export function App() {
     }
   }, [session, title])
 
-  const doExport = useCallback(async () => {
-    if (!session) return
-    setExportError('')
-    try {
-      const nextTitle = title.trim() || '未命名作品'
-      const assets = []
-      const source = pendingSource.current
-      if (source && /^image\/(png|jpeg|webp|gif)$/.test(source.type)) assets.push({ id: 'source', type: source.type, data: new Uint8Array(await source.arrayBuffer()) })
-      else if (session.sourceAssetId) {
-        const rec = await (await getVault()).getAsset(session.sourceAssetId)
-        if (rec) assets.push({ id: rec.id, type: rec.type, data: new Uint8Array(await rec.blob.arrayBuffer()) })
+  const doExport = useCallback(
+    async (req: ExportRequest) => {
+      if (!session) return
+      setExportError('')
+      try {
+        const nextTitle = title.trim() || '未命名作品'
+        const assets: Array<{ id: string; type: string; data: Uint8Array }> = []
+        if (req.includeSource) {
+          const source = pendingSource.current
+          if (source && /^image\/(png|jpeg|webp|gif)$/.test(source.type)) assets.push({ id: 'source', type: source.type, data: new Uint8Array(await source.arrayBuffer()) })
+          else if (session.sourceAssetId) {
+            const rec = await (await getVault()).getAsset(session.sourceAssetId)
+            if (rec) assets.push({ id: rec.id, type: rec.type, data: new Uint8Array(await rec.blob.arrayBuffer()) })
+          }
+        }
+        // 不含原圖時，專案檔裡也不留原圖的 id
+        const { sourceAssetId: _omit, ...rest } = session
+        const project = toProject({ ...rest, title: nextTitle, ...(assets[0] ? { sourceAssetId: assets[0].id } : {}) })
+        project.updatedAt = new Date().toISOString()
+        const zip = await exportByproj(project, assets, 'Beads, Yours 0.1.1')
+        downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), safeFilename(nextTitle, 'byproj'))
+      } catch (e) {
+        setExportError(e instanceof Error ? e.message : String(e))
       }
-      const project = toProject({ ...session, title: nextTitle, ...(assets[0] ? { sourceAssetId: assets[0].id } : {}) })
-      project.updatedAt = new Date().toISOString()
-      const zip = await exportByproj(project, assets, 'Beads, Yours 0.1.1')
-      downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), safeFilename(nextTitle, 'byproj'))
-    } catch (e) {
-      setExportError(e instanceof Error ? e.message : String(e))
-    }
-  }, [session, title])
+    },
+    [session, title],
+  )
 
   // Ctrl/⌘+S 保存；有未保存改動時離開頁面先提醒
   useEffect(() => {
@@ -179,7 +189,7 @@ export function App() {
                   <span className="caption" role="status" aria-live="polite" data-testid="save-status">
                     {saveText}
                   </span>
-                  <button type="button" className="btn" onClick={() => void doExport()} title="导出 .byproj 专案档（含原图），可在别的设备导入">
+                  <button type="button" className="btn" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)}>
                     导出
                   </button>
                   <button type="button" className="btn btn-primary" onClick={() => void doSave()} disabled={save.kind === 'saving'} title="保存（Ctrl+S）">
@@ -192,6 +202,9 @@ export function App() {
               <p className="state state-error" role="alert">
                 没有保存：{save.message}
               </p>
+            ) : null}
+            {exportOpen ? (
+              <ExportPanel hasSource={pendingSource.current !== null || Boolean(session.sourceAssetId)} onExport={doExport} onClose={() => setExportOpen(false)} />
             ) : null}
             {exportError ? (
               <p className="state state-error" role="alert">
