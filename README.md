@@ -75,7 +75,7 @@ MIT。色卡資料來自 maxcleme/beadcolors（MIT），逐檔雜湊與完整授
 
 上面的 Skill 用法不變。另外，這個倉庫也是一個 DSH（DeepSeek Harness）插件包，套件名 `@ymzz/bead-atlas`：裝好後，DSH 左側導航會出現「拼豆圖譜」，選圖、調設定、生成、預覽、改色、下載都在圖形介面完成，不需要敲命令。
 
-> 目前狀態：已在 Linux 上的 DSH Web 0.2.2-rc.5 實測（安裝、生成、互動圖紙、改色重生、下載、重新啟動後保留紀錄）。DSH 桌面版、macOS、Windows 尚未實測。npm 上的 `@ymzz/bead-atlas` 要等作者發佈後才能用「方法 A」；在那之前請用「方法 B」本機打包安裝。發佈狀態以 <https://www.npmjs.com/package/@ymzz/bead-atlas> 為準。
+> 目前狀態：已在 Linux 上的 DSH Web 0.2.2-rc.5 實測（安裝、生成、互動圖紙、改色重生、下載、重新啟動後保留紀錄）。DSH 桌面版、macOS、Windows 尚未實測。`@ymzz/bead-atlas@0.1.0` 已於 2026-11-29 發佈到 npm（public），可直接用「方法 A」；想用倉庫最新程式碼時用「方法 B」本機打包安裝。最新發佈版本以 <https://www.npmjs.com/package/@ymzz/bead-atlas> 為準。
 
 ### 8.1 需要的環境
 
@@ -85,14 +85,14 @@ MIT。色卡資料來自 maxcleme/beadcolors（MIT），逐檔雜湊與完整授
 
 ### 8.2 安裝
 
-方法 A：從 npm 安裝（發佈後可用）
+方法 A：從 npm 安裝
 
 ```bash
 dsh plugin --profile <profile 名稱> add @ymzz/bead-atlas
 # 例：dsh plugin --profile web add @ymzz/bead-atlas
 ```
 
-方法 B：從本倉庫打包安裝（現在就能用）
+方法 B：從本倉庫打包安裝
 
 ```bash
 pnpm install

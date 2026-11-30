@@ -6,8 +6,8 @@
 
 | 項目 | 狀態 |
 |---|---|
-| 發佈 | 未發佈到 npm，也未上架 DSH 插件市場。`package.json` 設 `private: true`，防止誤發佈。 |
-| 已實測環境 | Linux、`@deepseek-ai/dsh` 0.2.2-rc.5（npm `latest`）、`dsh web`、Chrome、Python 3.13.5、Pillow 13.0.0 |
+| 發佈 | `@ymzz/bead-atlas@0.1.0` 已於 2026-11-29 發佈到 npm（public，`publishConfig.access: public`，`package.json` 沒有 `private` 欄位）；發佈只由作者本人手動執行，不經 CI。尚未上架 DSH 插件市場。 |
+| 已實測環境 | Linux、`@deepseek-ai/dsh` 0.2.2-rc.5（2026-11-30 核對時仍是 npm `latest`；`alpha` 為 0.2.3-alpha.3，未測）、`dsh web`、Chrome、Python 3.13.5、Pillow 13.0.0 |
 | 未驗證 | DSH 桌面版、macOS、Windows、DSH master（0.2.3-alpha）、插件頁「添加插件」按鈕的安裝路徑 |
 | 相容範圍 | `engines.dsh`: `>=0.2.2-rc.5 <0.3.0` |
 
