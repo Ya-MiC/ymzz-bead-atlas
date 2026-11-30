@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ya-MiC/ymzz-bead-atlas/schemas/part-group.schema.json",
+  "title": "Beads, Yours PartGroup",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "role",
+    "material",
+    "paletteId",
+    "gridWidth",
+    "gridHeight",
+    "cells",
+    "zIndex",
+    "assemblyOrder"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "body",
+        "base",
+        "decoration",
+        "connector",
+        "other"
+      ]
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brandId",
+        "seriesId",
+        "beadDiameterMm",
+        "beadShape",
+        "pegboardSystemId",
+        "unitPerPack"
+      ],
+      "properties": {
+        "brandId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seriesId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beadDiameterMm": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20
+        },
+        "beadShape": {
+          "enum": [
+            "cylinder",
+            "square",
+            "other"
+          ]
+        },
+        "pegboardSystemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unitPerPack": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        }
+      }
+    },
+    "paletteId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gridWidth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+    },
+    "gridHeight": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "minLength": 1
+          }
+        ]
+      },
+      "$comment": "length must equal gridWidth*gridHeight (checked by validatePartGroup; not expressible in JSON Schema)"
+    },
+    "zIndex": {
+      "type": "integer"
+    },
+    "assemblyOrder": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

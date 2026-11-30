@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ya-MiC/ymzz-bead-atlas/schemas/press-profile.schema.json",
+  "title": "Beads, Yours PressProfile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "mode",
+    "fusionRatio",
+    "holeRetention",
+    "flattening",
+    "gapClosure",
+    "surfaceGloss",
+    "surfaceRoughness",
+    "source",
+    "confidence"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "unfused",
+        "standard-paper",
+        "more-fused",
+        "foil-look-preview",
+        "towel-look-preview",
+        "custom-measured"
+      ]
+    },
+    "fusionRatio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "holeRetention": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "flattening": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "gapClosure": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "surfaceGloss": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "surfaceRoughness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "colorShiftLab": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "source": {
+      "enum": [
+        "official-guidance",
+        "user-measured",
+        "community-sample",
+        "visual-estimate"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    }
+  }
+}

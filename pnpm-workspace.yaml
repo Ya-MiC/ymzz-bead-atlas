@@ -1,0 +1,5 @@
+# 根目錄仍是現有 DSH 插件套件 @ymzz/bead-atlas（未拆包，不改名）。
+# apps/* 與 packages/* 是私有 workspace 套件，不在 npm files 白名單內。
+packages:
+  - "apps/*"
+  - "packages/*"
