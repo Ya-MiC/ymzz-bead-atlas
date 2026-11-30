@@ -186,3 +186,9 @@ input, select, button, textarea { font: inherit; color: inherit; }
 }
 
 .site-footer .caption { flex-basis: 100%; }
+/* 作品庫（BY-010） */
+.library { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.library-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--by-border); border-radius: var(--radius-lg); }
+.library-item .meta { flex: 1 1 12em; min-width: 0; display: grid; gap: var(--space-1); }
+
+.btn-danger { color: var(--by-danger); border-color: var(--by-danger); }

@@ -1,26 +1,12 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { VaultError } from '@ymzz/bead-local-vault'
 import { SamplePattern } from '../features/sample/SamplePattern.tsx'
 import { CreatePanel, type CreateResult } from '../features/create/CreatePanel.tsx'
-import { EditorView, type PaletteEntry } from '../features/editor/EditorView.tsx'
-import { PatternEditor } from '../editor/editor.ts'
+import { EditorView } from '../features/editor/EditorView.tsx'
+import { Library } from '../features/library/Library.tsx'
+import { getVault } from '../features/library/vaultClient.ts'
+import { fromProject, newSession, toProject, type Session } from '../features/project/session.ts'
 import { brandById } from '../engine/palettes.ts'
-
-export interface Session {
-  editor: PatternEditor
-  palette: PaletteEntry[]
-  brandId: string
-  title: string
-}
-
-export function sessionFromResult({ file, result }: CreateResult): Session {
-  const hex = new Map(result.palette.map((p) => [p.code, p.hex]))
-  return {
-    editor: new PatternEditor({ width: result.width, height: result.height, cells: result.cells, hex }),
-    palette: result.palette,
-    brandId: result.brandId,
-    title: file.name.replace(/\.[^.]+$/, '') || '未命名作品',
-  }
-}
 
 const upcoming = [
   { title: '裁切与预览', body: '上传后先裁切、对比不同尺寸和色数，再决定生成。' },
@@ -28,9 +14,109 @@ const upcoming = [
   { title: '导出图纸', body: '导出 PNG 图纸、CSV 材料表，打印出来照着拼。' },
 ]
 
+type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: string } | { kind: 'error'; message: string }
+
+export function sessionFromResult({ file, result }: CreateResult): Session {
+  return newSession({
+    title: file.name.replace(/\.[^.]+$/, '').slice(0, 80) || '未命名作品',
+    brandId: result.brandId,
+    width: result.width,
+    height: result.height,
+    cells: result.cells,
+    palette: result.palette,
+  })
+}
+
+const timeFmt = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit' })
+
 export function App() {
   const [session, setSession] = useState<Session | null>(null)
-  const onCreated = useCallback((r: CreateResult) => setSession(sessionFromResult(r)), [])
+  const [title, setTitle] = useState('')
+  const [revDirty, setRevDirty] = useState(false)
+  const [save, setSave] = useState<SaveState>({ kind: 'idle' })
+  const [libraryKey, setLibraryKey] = useState(0)
+  const [openError, setOpenError] = useState('')
+  const pendingSource = useRef<Blob | null>(null)
+  const savedRevision = useRef(0)
+
+  const open = useCallback((s: Session, source: Blob | null, isNew: boolean) => {
+    pendingSource.current = source
+    savedRevision.current = 0
+    setSession(s)
+    setTitle(s.title)
+    setRevDirty(isNew)
+    setSave({ kind: 'idle' })
+  }, [])
+
+  const onCreated = useCallback((r: CreateResult) => open(sessionFromResult(r), r.file, true), [open])
+
+  const onOpenSaved = useCallback(
+    async (id: string) => {
+      setOpenError('')
+      try {
+        const project = await (await getVault()).getProject(id)
+        open(await fromProject(project), null, false)
+      } catch (e) {
+        setOpenError(e instanceof Error ? e.message : String(e))
+      }
+    },
+    [open],
+  )
+
+  const onRevision = useCallback((rev: number) => setRevDirty(rev !== savedRevision.current || pendingSource.current !== null), [])
+  const dirty = session !== null && (revDirty || (title.trim() || '未命名作品') !== session.title)
+
+  const doSave = useCallback(async () => {
+    if (!session) return
+    setSave({ kind: 'saving' })
+    try {
+      const vault = await getVault()
+      const nextTitle = title.trim() || '未命名作品'
+      if (pendingSource.current && !session.sourceAssetId) {
+        session.sourceAssetId = await vault.putAsset(session.projectId, pendingSource.current)
+        pendingSource.current = null
+      }
+      const opts = session.savedUpdatedAt ? { expectedUpdatedAt: session.savedUpdatedAt } : {}
+      const saved = await vault.saveProject(toProject({ ...session, title: nextTitle }), opts)
+      session.savedUpdatedAt = saved.updatedAt
+      session.title = nextTitle
+      setTitle(nextTitle)
+      savedRevision.current = session.editor.history().revision
+      setRevDirty(false)
+      setSave({ kind: 'saved', at: timeFmt.format(new Date(saved.updatedAt)) })
+      setLibraryKey((k) => k + 1)
+    } catch (e) {
+      setSave({ kind: 'error', message: e instanceof VaultError || e instanceof Error ? e.message : String(e) })
+    }
+  }, [session, title])
+
+  // Ctrl/⌘+S 保存；有未保存改動時離開頁面先提醒
+  useEffect(() => {
+    if (!session) return
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        void doSave()
+      }
+    }
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (dirty) e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('beforeunload', onBeforeUnload)
+    }
+  }, [session, dirty, doSave])
+
+  const close = () => {
+    if (dirty && !window.confirm('还有没保存的修改，确定离开吗？')) return
+    setSession(null)
+  }
+
+  const saveText =
+    save.kind === 'saving' ? '正在保存…' : save.kind === 'saved' && !dirty ? `已保存 ${save.at}` : dirty ? '有未保存的修改' : session?.savedUpdatedAt ? '已保存' : ''
 
   return (
     <div className="page">
@@ -43,14 +129,42 @@ export function App() {
 
       <main id="main">
         {session ? (
-          <section className="panel" aria-labelledby="editor-title">
+          <section className="panel" aria-label="编辑作品">
             <div className="panel-head">
-              <h2 id="editor-title">{session.title}</h2>
-              <button type="button" className="btn" onClick={() => setSession(null)}>
+              <input
+                className="title-input"
+                aria-label="作品名称"
+                maxLength={80}
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value)
+                }}
+              />
+              <button type="button" className="btn" onClick={close}>
                 返回
               </button>
             </div>
-            <EditorView editor={session.editor} palette={session.palette} brandLabel={brandById(session.brandId).name} />
+            <EditorView
+              editor={session.editor}
+              palette={session.palette}
+              brandLabel={brandById(session.brandId).name}
+              onRevision={onRevision}
+              actions={
+                <>
+                  <span className="caption" role="status" aria-live="polite" data-testid="save-status">
+                    {saveText}
+                  </span>
+                  <button type="button" className="btn btn-primary" onClick={() => void doSave()} disabled={save.kind === 'saving'} title="保存（Ctrl+S）">
+                    保存
+                  </button>
+                </>
+              }
+            />
+            {save.kind === 'error' ? (
+              <p className="state state-error" role="alert">
+                没有保存：{save.message}
+              </p>
+            ) : null}
           </section>
         ) : (
           <>
@@ -62,6 +176,16 @@ export function App() {
             <section id="create" className="panel" aria-labelledby="create-title">
               <h2 id="create-title">从图片开始</h2>
               <CreatePanel onCreated={onCreated} />
+            </section>
+
+            <section id="library" className="panel" aria-labelledby="library-title">
+              <h2 id="library-title">我的作品</h2>
+              {openError ? (
+                <p className="state state-error" role="alert">
+                  打不开：{openError}
+                </p>
+              ) : null}
+              <Library onOpen={(id) => void onOpenSaved(id)} refreshKey={libraryKey} />
             </section>
 
             <section id="sample" className="panel" aria-labelledby="sample-title">
@@ -83,7 +207,7 @@ export function App() {
           </>
         )}
 
-        <p className="privacy">你的图片只在本浏览器里处理，本网站不会把图片发送到任何服务器。</p>
+        <p className="privacy">你的图片只在本浏览器里处理，本网站不会把图片发送到任何服务器。作品保存在你的设备上，可随时导出或删除。</p>
       </main>
 
       <footer className="site-footer">
