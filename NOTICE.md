@@ -63,3 +63,11 @@ Jett-Wu/Perler_Beads_Generator，MIT 许可，https://github.com/Jett-Wu/Perler_
 ## 4. 執行期相依
 
 Pillow==13.0.0，HPND 授權。
+
+## 5. 商標與無關聯聲明
+
+MARD、Hama、Perler、Artkal、Nabbi、Yant、Diamond Dotz 等為各自權利人的商標。本專案只以這些名稱標示色號相容性，與上述品牌沒有任何關聯，也未獲其授權或認可。色值為社群取樣的螢幕參考值，不代表廠商官方顏色。
+
+本專案與 Bead Grid Studio（豆格工坊，zwhy149/bead-grid-studio）沒有關聯，未獲其授權或認可。本專案也與 DeepSeek、DeepSeek Harness（DSH）沒有關聯，未獲其授權或認可。「DSH 插件」只表示本套件可安裝在 DSH 中使用。
+
+MARD, Hama, Perler, Artkal, Nabbi, Yant and Diamond Dotz are trademarks of their respective owners. Names are used only to indicate palette compatibility; this project is not affiliated with or endorsed by them. Colors are community-sampled screen references, not official manufacturer values. This project is not affiliated with or endorsed by Bead Grid Studio, DeepSeek, or DeepSeek Harness.
