@@ -1,0 +1,11 @@
+{
+  "name": "@ymzz/bead-domain",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Beads, Yours domain model: Project, PartGroup, palette, press profile types and validation.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

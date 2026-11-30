@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "proj-fixture-001",
+  "title": "多部件測試：5mm 身體 + 2.6mm 裝飾",
+  "createdAt": "2026-11-30T07:00:00.000Z",
+  "updatedAt": "2026-11-30T16:00:00+09:00",
+  "partGroups": [
+    {
+      "id": "body",
+      "name": "身體",
+      "role": "body",
+      "material": { "brandId": "mard", "seriesId": "mard-5mm", "beadDiameterMm": 5, "beadShape": "cylinder", "pegboardSystemId": "5mm-square-29", "unitPerPack": 1000 },
+      "paletteId": "mard@f97ff42",
+      "gridWidth": 3,
+      "gridHeight": 2,
+      "cells": ["A01", "A02", null, "A01", null, "A03"],
+      "zIndex": 0,
+      "assemblyOrder": 0
+    },
+    {
+      "id": "deco",
+      "name": "眼睛裝飾",
+      "role": "decoration",
+      "material": { "brandId": "hama", "seriesId": "hama-mini", "beadDiameterMm": 2.6, "beadShape": "cylinder", "pegboardSystemId": "2.6mm-square", "unitPerPack": null },
+      "paletteId": "hama_mini@f97ff42",
+      "gridWidth": 2,
+      "gridHeight": 1,
+      "cells": ["01", "18"],
+      "zIndex": 1,
+      "assemblyOrder": 1,
+      "notes": "熨燙後用膠黏在身體上"
+    }
+  ],
+  "pressProfileId": "standard-paper",
+  "customPaletteIds": [],
+  "history": [{ "id": "h1", "label": "建立", "createdAt": "2026-11-30T07:00:00.000Z" }]
+}
