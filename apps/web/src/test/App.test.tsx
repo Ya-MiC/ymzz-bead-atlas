@@ -10,8 +10,9 @@ describe('App shell', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     render(<App />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('把灵感拼成真的作品')
-    expect(screen.getByText(/这是开发版/)).toBeTruthy()
-    expect(screen.getByText(/不会上传到服务器/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: '生成图纸' })).toBeTruthy()
+    expect(screen.getByText(/不会把图片发送到任何服务器/)).toBeTruthy()
+    expect(screen.getByText(/与这些品牌无关/)).toBeTruthy()
   })
 
   it('never mentions DSH/Python as a requirement for web users, except to say they are not needed', () => {

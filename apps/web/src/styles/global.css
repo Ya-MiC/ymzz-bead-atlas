@@ -128,3 +128,61 @@ main { display: grid; gap: var(--space-4); }
 .pattern-stack { position: relative; }
 .pattern-layer { position: absolute; inset: 0; display: block; }
 .pattern-overlay.is-editable { touch-action: none; cursor: crosshair; }
+
+/* 表單（BY-006b 最小版）：字級沿用正文，不讓瀏覽器預設 13.33px 混入 */
+input, select, button, textarea { font: inherit; color: inherit; }
+.create { display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); min-width: 0; }
+.field > span:first-child { font-weight: 600; }
+.field input[type="number"], .field select, .field-inline select {
+  min-height: var(--tap-min); padding: 0 var(--space-3);
+  background: var(--by-bg); border: 1px solid var(--by-border-strong); border-radius: var(--radius-md);
+}
+.field input[type="file"] { min-height: var(--tap-min); max-width: 100%; }
+.field-row { display: grid; gap: var(--space-4); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.title-input {
+  min-width: 0; flex: 1 1 12em; min-height: var(--tap-min); padding: 0 var(--space-3);
+  font-size: var(--t-lg); font-weight: 600; background: transparent;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+}
+.title-input:hover, .title-input:focus { border-color: var(--by-border-strong); }
+
+/* 編輯器（BY-008） */
+.editor { display: grid; gap: var(--space-4); min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
+.seg { display: inline-flex; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--by-border); border-radius: var(--radius-pill); }
+.seg .btn { border-color: transparent; min-height: calc(var(--tap-min) - var(--space-2)); }
+.seg-btn {
+  min-height: calc(var(--tap-min) - var(--space-2)); padding: 0 var(--space-4);
+  background: transparent; border: 0; border-radius: var(--radius-pill); cursor: pointer;
+}
+.seg-btn[aria-checked="true"] { background: var(--by-action); color: var(--by-action-text); }
+.field-inline { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.field-inline select { max-width: 12em; }
+.swatch { display: inline-block; width: var(--space-4); height: var(--space-4); flex: none; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--by-border-strong); }
+.editor-body { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr) 16em; align-items: start; }
+.editor-body .pattern-scroll { max-height: 72vh; }
+.materials { display: grid; gap: var(--space-2); min-width: 0; }
+.materials-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); max-height: 60vh; overflow: auto; }
+.material-row {
+  display: grid; grid-template-columns: auto 4em minmax(0, 1fr) auto; align-items: center; gap: var(--space-2);
+  width: 100%; min-height: var(--space-8); padding: 0 var(--space-2);
+  background: transparent; border: 0; border-radius: var(--radius-sm); text-align: left; cursor: pointer;
+}
+.material-row:hover, .material-row[aria-pressed="true"] { background: var(--by-selection); }
+.material-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--by-text-secondary); }
+.code, .num { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 767px) {
+  .field-row { grid-template-columns: minmax(0, 1fr); }
+  .editor-body { grid-template-columns: minmax(0, 1fr); }
+  .editor-body .pattern-scroll { max-height: 60vh; }
+  .toolbar-actions { margin-left: 0; }
+  .materials-list { max-height: none; }
+}
+
+.site-footer .caption { flex-basis: 100%; }
