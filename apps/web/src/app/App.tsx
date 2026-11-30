@@ -3,6 +3,8 @@ import { exportByproj, VaultError } from '@ymzz/bead-local-vault'
 import { ImportButton } from '../features/library/ImportButton.tsx'
 import { downloadBlob, safeFilename } from '../features/project/download.ts'
 import { ExportPanel, type ExportRequest } from '../features/export/ExportPanel.tsx'
+import { buildCsv, buildJson, renderPng, type PatternSnapshot } from '../features/export/formats.ts'
+import { paletteIdFor } from '../features/project/session.ts'
 import { SamplePattern } from '../features/sample/SamplePattern.tsx'
 import { CreatePanel, type CreateResult } from '../features/create/CreatePanel.tsx'
 import { EditorView } from '../features/editor/EditorView.tsx'
@@ -103,6 +105,23 @@ export function App() {
       setExportError('')
       try {
         const nextTitle = title.trim() || '未命名作品'
+        if (req.format !== 'byproj') {
+          const brand = brandById(session.brandId)
+          const snap: PatternSnapshot = {
+            title: nextTitle,
+            brand: { id: brand.id, name: brand.name, beadDiameterMm: brand.bead_mm },
+            paletteId: paletteIdFor(brand.id),
+            width: session.editor.width,
+            height: session.editor.height,
+            cells: session.editor.getCells(),
+            materials: session.editor.counts(),
+            palette: new Map(session.palette.map((p) => [p.code, p])),
+          }
+          if (req.format === 'csv') downloadBlob(new Blob([buildCsv(snap)], { type: 'text/csv;charset=utf-8' }), safeFilename(nextTitle, 'csv'))
+          else if (req.format === 'json') downloadBlob(new Blob([JSON.stringify(buildJson(snap), null, 2) + '\n'], { type: 'application/json' }), safeFilename(nextTitle, 'json'))
+          else downloadBlob(await renderPng(snap, getComputedStyle(document.body).fontFamily), safeFilename(nextTitle, 'png'))
+          return
+        }
         const assets: Array<{ id: string; type: string; data: Uint8Array }> = []
         if (req.includeSource) {
           const source = pendingSource.current

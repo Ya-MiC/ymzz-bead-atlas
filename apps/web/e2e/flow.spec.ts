@@ -91,6 +91,7 @@ test('upload → edit → save → reload → export → import, with no network
 
   // 匯出 .byproj：預設不含原圖（隱私）
   await page.getByRole('button', { name: '导出' }).click()
+  await page.getByRole('radio', { name: /专案档/ }).check()
   await expect(page.getByRole('radio', { name: /不含原图/ })).toBeChecked()
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '下载' }).click()])
   expect(download.suggestedFilename()).toBe('端到端测试作品.byproj')
@@ -151,32 +152,47 @@ test('cancel terminates the worker and leaves the form usable', async ({ page })
 test('design rules: ≤4 font sizes, 4px spacing grid, reduced motion respected', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
+  const measure = () =>
+    page.evaluate(() => {
+      const sizes = new Set<number>()
+      const offGrid: string[] = []
+      const fonts = new Set<string>()
+      for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+        const cs = getComputedStyle(el)
+        if (cs.display === 'none' || el.closest('.visually-hidden') || el.tagName === 'OPTION') continue
+        const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || el instanceof HTMLInputElement || el instanceof HTMLSelectElement
+        if (hasText) {
+          sizes.add(parseFloat(cs.fontSize))
+          fonts.add(cs.fontFamily)
+        }
+        for (const p of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap'] as const) {
+          const v = parseFloat(cs[p])
+          if (v && v % 4 !== 0 && !(v === 1 || v === 2)) offGrid.push(`${el.tagName}.${el.className}:${p}=${v}`)
+        }
+      }
+      const btn = document.querySelector('.btn')!
+      const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth
+      return { sizes: [...sizes].sort((a, b) => a - b), offGrid, fonts: [...fonts], transition: getComputedStyle(btn).transitionDuration, overflow }
+    })
+  const assertRules = async (where: string) => {
+    const stats = await measure()
+    info.annotations.push({ type: `font-sizes@${where}`, description: stats.sizes.join(',') })
+    expect(stats.sizes.length, where).toBeLessThanOrEqual(4)
+    expect(Math.min(...stats.sizes), where).toBeGreaterThanOrEqual(12)
+    expect(stats.offGrid, where).toEqual([])
+    // 全部無襯線：不得出現 serif 字體（monospace 只用於程式碼）
+    expect(stats.fonts.filter((f) => /serif/i.test(f) && !/sans-serif/i.test(f)), where).toEqual([])
+    expect(stats.transition.split(',').every((d) => parseFloat(d) === 0), where).toBe(true)
+    expect(stats.overflow, where).toBeLessThanOrEqual(0)
+  }
+  await assertRules('home')
   await page.locator('input[type="file"][accept^="image/"]').setInputFiles(IMAGE)
+  await expect(page.getByTestId('grid-summary')).toBeVisible()
+  await assertRules('create-settings')
   await page.getByLabel('宽度（格）').fill('24')
   await page.getByRole('button', { name: '生成图纸' }).click()
   await expect(page.getByLabel('作品名称')).toBeVisible({ timeout: 20_000 })
-  const stats = await page.evaluate(() => {
-    const sizes = new Set<number>()
-    const offGrid: string[] = []
-    for (const el of document.querySelectorAll<HTMLElement>('body *')) {
-      const cs = getComputedStyle(el)
-      if (cs.display === 'none' || el.closest('.visually-hidden') || el.tagName === 'OPTION') continue
-      const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || el instanceof HTMLInputElement || el instanceof HTMLSelectElement
-      if (hasText) sizes.add(parseFloat(cs.fontSize))
-      for (const p of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap'] as const) {
-        const v = parseFloat(cs[p])
-        if (v && v % 4 !== 0 && !(v === 1 || v === 2)) offGrid.push(`${el.tagName}.${el.className}:${p}=${v}`)
-      }
-    }
-    const btn = document.querySelector('.btn')!
-    return { sizes: [...sizes].sort((a, b) => a - b), offGrid, transition: getComputedStyle(btn).transitionDuration }
-  })
-  info.annotations.push({ type: 'font-sizes', description: stats.sizes.join(',') })
-  expect(stats.sizes.length).toBeLessThanOrEqual(4)
-  expect(Math.min(...stats.sizes)).toBeGreaterThanOrEqual(12)
-  expect(stats.offGrid).toEqual([])
-  expect(stats.transition.split(',').every((d) => parseFloat(d) === 0)).toBe(true)
-  // 390 寬不應有水平捲動（畫布自己在容器內捲動）
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  expect(overflow).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: '导出' }).click()
+  await page.getByRole('radio', { name: /专案档/ }).check()
+  await assertRules('editor+export')
 })
