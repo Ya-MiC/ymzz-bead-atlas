@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ymzz/bead-domain": "workspace:*",
+    "fflate": "0.8.3",
     "idb": "8.0.4"
   },
   "devDependencies": {

@@ -22,3 +22,23 @@
 0.1.1 編輯器只編輯第一個部件（body）。`fromProject` 遇到色卡裡沒有的色號會拒絕開啟，不會靜默換色。
 
 測試：`packages/local-vault/test/vault.test.ts`（fake-indexeddb，Apache-2.0，只在測試中使用）、`apps/web/src/test/vaultFlow.test.tsx`。
+
+## .byproj 專案檔（BY-011）
+
+套件：`packages/local-vault/src/byproj.ts`（依賴 `fflate` 0.8.3，MIT）。ZIP 內容：
+
+| 路徑 | 必要 | 說明 |
+|---|---|---|
+| `manifest.json` | 是 | `format: "beads-yours.byproj"`、`formatVersion: 1`、`createdBy`、`projectId`、每個檔案的 `path`／`sha256`／`bytes` |
+| `project.json` | 是 | `serializeProject` 輸出 |
+| `assets/<id>.<png\|jpg\|webp\|gif>` | 否 | 原圖。匯出時會一併帶上（按鈕提示「含原图」） |
+
+匯出時固定 mtime 為作品的 `updatedAt`，同內容匯出的位元組相同。
+
+匯入防護（每項都有測試，見 `packages/local-vault/test/byproj.test.ts`）：
+
+- **zip-slip**：只接受白名單路徑（`manifest.json`、`project.json`、`assets/[A-Za-z0-9_-]{1,80}.(png|jpg|webp|gif)`）。絕對路徑、`..`、反斜線、磁碟代號、子目錄、控制字元、重複檔名一律拒絕。檔案只在記憶體中處理，不寫入檔案系統。
+- **壓縮炸彈**：串流解壓、邊解邊數**實際**位元組（不相信 ZIP 宣告的大小）。上限：壓縮檔 50 MB、解壓總量 64 MB、單檔 40 MB（`project.json` 8 MB）、最多 64 個檔案、整體壓縮比 200 倍；超過立即停止。
+- **完整性**：每個檔案都必須列在 manifest 裡，且 sha256 與大小相符；manifest 列了但缺檔也拒絕。
+- **版本遷移**：`formatVersion` 或 `schemaVersion` 比目前新時拒絕並提示更新；舊版本走 `migrateProject`。未知欄位一律拒絕（`validateProject` 嚴格模式）。
+- **不覆蓋**：作品 id 已存在時另存為「（导入副本）」；素材換新 id，`sourceAssetId` 跟著改。

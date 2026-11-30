@@ -195,3 +195,24 @@ export async function requestPersistence(): Promise<boolean> {
   const s = globalThis.navigator?.storage
   return s?.persist ? s.persist() : false
 }
+
+/** 把匯入的專案放進作品庫：素材換新 id；作品 id 已存在時另存為副本，不覆蓋。 */
+export async function addImportedProject(
+  vault: LocalVault,
+  imported: { project: BeadProject; assets: Array<{ id: string; type: string; data: Uint8Array }> },
+): Promise<BeadProject> {
+  const existing = new Set((await vault.listProjects()).map((p) => p.id))
+  const project: BeadProject = { ...imported.project }
+  if (existing.has(project.id)) {
+    project.id = newProjectId()
+    project.title = `${project.title}（导入副本）`.slice(0, 200)
+  }
+  const idMap = new Map<string, string>()
+  for (const a of imported.assets) idMap.set(a.id, await vault.putAsset(project.id, new Blob([a.data as Uint8Array<ArrayBuffer>], { type: a.type })))
+  if (project.sourceAssetId) {
+    const mapped = idMap.get(project.sourceAssetId)
+    if (mapped) project.sourceAssetId = mapped
+    else delete project.sourceAssetId
+  }
+  return vault.saveProject(project)
+}
