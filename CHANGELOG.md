@@ -2,6 +2,24 @@
 
 這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 在這些版本中**沒有修改**；SkillPay ZIP 的 `content_sha256` 維持 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54`。
 
+## 0.1.1 — 未發佈（開發中）：Beads, Yours Web 地基與本機編輯器（BY-001～BY-011）
+
+依《Beads, Yours 總規格 v1.0-draft（2026-11-30）》第 21 章第一、二輪工單（BY-009 懸停場延到 0.1.6）。**DSH 插件程式碼、Python 引擎、色卡和 SkillPay ZIP 都沒有修改**；npm 套件名仍是 `@ymzz/bead-atlas`。新加的 `apps/`、`packages/`、`schemas/`、`tests/golden/` 都不在 npm `files` 白名單內，所以 0.1.1 的 npm tarball 與 0.1.0 相比只差版本號、README 和 `docs/DSH-PLUGIN.md`。
+
+- **BY-001 一致性稽核**：修正 README 和 `docs/DSH-PLUGIN.md` 中「尚未發佈到 npm／`private: true`」的錯誤描述（0.1.0 已於 2026-11-29 發佈）。新增 `AGENTS.md` 和 `docs/audit/BY-001-repo-audit.md`。另外發現 Python `coordinates.csv` 空格列的 `row` 欄位錯誤，已記錄，未修改。
+- **BY-004 資料模型**：新增 `packages/domain`（Project／PartGroup／Palette／PressProfile 型別、驗證、序列化、版本遷移）和 `schemas/*.schema.json`（JSON Schema 2020-12）。一個作品可以有多個部件，每個部件可用不同珠徑；28 個測試。
+- **BY-005 引擎適配層**：新增 `packages/engine-adapter`，含 `BeadEngineAdapter` 接口和 `LocalTsAdapter`（逐行移植 `convert.py` 的 sRGB→Lab、CIEDE2000、色數篩選、透明處理）。9 張自繪 golden 圖（含 200×200）與 Python 輸出逐格比對：0 格不一致，報告見 `docs/golden/BY-005-golden-diff.md`。上游 `@bead-grid/core` 不在 npm（查詢 404），本版不依賴。
+- **BY-002 Web App**：新增 `apps/web`（Vite 8 + React 18，`@ymzz/bead-web`，私有）。不需要 DSH 或 Python 就能啟動和 build。首頁在瀏覽器內用 TS 引擎畫出示例圖紙和材料表，Canvas 繪製，有載入／錯誤／重試狀態。
+- **BY-003 設計系統**：新增 `apps/web/src/styles/tokens.css` 和 `docs/DESIGN_SYSTEM.md`。字級沿用 ymzz-loop／文潤階梯，每頁 4 級；4px 網格；對比度實算（`text-muted` 未達 AA，不用於文字）；淺色／暗色；減少動態。附 1440／390 截圖。
+- **BY-006 Web Worker 生成**：上傳圖片後在 Worker 裡解碼、縮放、配色，主執行緒不卡；取消會直接結束 Worker。縮放是 Pillow 13.0.0 LANCZOS 的逐位元組移植（`packages/engine-adapter/src/resize.ts`，MIT-CMU，見 `THIRD_PARTY.md`），新增 5 張縮放 golden（縮小、放大、先水平／先垂直、200→64），與 Python 逐位元組一致。瀏覽器解碼與 Pillow 的差異見 `docs/golden/BY-006-browser-diff.md`：14 張 fixture 圖紙全部一致。
+- **BY-007 圖紙畫布**：兩層 Canvas（豆＋懸停框），整張圖紙只有兩個 DOM 節點；改動只重畫變動的格子；200×200 有測試。
+- **BY-008 編輯工具**：畫筆、橡皮、吸管；一筆劃一步，可撤銷／重做（上限 200 步），快速拖動不跳格；鍵盤可操作（方向鍵、Enter、B/E/I、Ctrl+Z／Ctrl+Shift+Z／Ctrl+Y）；材料表即時更新。
+- **BY-010 本機作品庫**：新增 `packages/local-vault`（`idb` 8.0.4，ISC）。存檔前驗證、讀取時遷移＋驗證、多分頁衝突提示、空間不足提示；作品庫可打開、確認後刪除；Ctrl+S 保存；有未保存改動時離開會提醒。
+- **BY-011 .byproj 專案檔**：匯出／匯入（`fflate` 0.8.3，MIT）。manifest 帶 sha256；擋 zip-slip（路徑白名單）、壓縮炸彈（串流計實際位元組）、竄改、缺檔、較新版本；同 id 匯入另存副本。格式見 `docs/LOCAL_VAULT.md`。
+- **端到端測試**：Playwright Chromium 1440 與 390：上傳→編輯→保存→重新整理→打開→匯出→匯入；同時監聽網路，斷言沒有跨網域請求、沒有任何非 GET 請求（首頁「不會把圖片發送到任何服務器」的守門條件）；取消、字級、4px 網格、減少動態。CI 新增 `node` 與 `e2e` 兩個 job，Python job 不變。
+- **文案與授權（法律審核）**：首頁隱私句改為「你的图片只在本浏览器里处理，本网站不会把图片发送到任何服务器。作品保存在你的设备上，可随时导出或删除。」；頁尾加品牌無關聯聲明；README 的 DSH 隱私說明限定為「本插件」；README 品牌列表寫全名；新增 `apps/web/THIRD_PARTY_NOTICES.md`。`NOTICE.md` 的無關聯聲明放在 `fix-coordinates-row` 分支，和 coordinates.csv 修正一起換 SkillPay 版本。
+- 根 `package.json` 新增 scripts：`typecheck:packages`、`test:packages`、`web:dev`、`web:build`、`web:test`、`typecheck:web`；新增 dev 依賴 `ajv`（MIT，只用於測試 schema）；新增 `pnpm-workspace.yaml`。第二輪新增 `web:e2e`。
+
 ## 0.1.0 — DSH 原生 GUI 插件（PR #2）
 
 把原本需要敲命令的 Skill，加上一個可以安裝在 DeepSeek Harness（DSH）裡的圖形化插件，npm 套件名 `@ymzz/bead-atlas`。
