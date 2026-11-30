@@ -63,7 +63,11 @@
     "test": "vitest run --config dsh-plugin/vitest.config.ts",
     "test:python": "python -m unittest discover -s tests -v",
     "typecheck:packages": "tsc -p packages/tsconfig.json --noEmit",
-    "test:packages": "vitest run --config vitest.packages.config.ts"
+    "test:packages": "vitest run --config vitest.packages.config.ts",
+    "web:dev": "pnpm --filter @ymzz/bead-web dev",
+    "web:build": "pnpm --filter @ymzz/bead-web build",
+    "web:test": "pnpm --filter @ymzz/bead-web test",
+    "typecheck:web": "pnpm --filter @ymzz/bead-web typecheck"
   },
   "dependencies": {
     "@deepseek-ai/dsh-home-paths": "0.2.2-rc.5"
