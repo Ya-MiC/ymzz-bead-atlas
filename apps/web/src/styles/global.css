@@ -192,3 +192,5 @@ input, select, button, textarea { font: inherit; color: inherit; }
 .library-item .meta { flex: 1 1 12em; min-width: 0; display: grid; gap: var(--space-1); }
 
 .btn-danger { color: var(--by-danger); border-color: var(--by-danger); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.btn:focus-within { outline: 2px solid var(--by-focus); outline-offset: 2px; }

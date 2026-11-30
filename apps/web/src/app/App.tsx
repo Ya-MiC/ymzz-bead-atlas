@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { VaultError } from '@ymzz/bead-local-vault'
+import { exportByproj, VaultError } from '@ymzz/bead-local-vault'
+import { ImportButton } from '../features/library/ImportButton.tsx'
+import { downloadBlob, safeFilename } from '../features/project/download.ts'
 import { SamplePattern } from '../features/sample/SamplePattern.tsx'
 import { CreatePanel, type CreateResult } from '../features/create/CreatePanel.tsx'
 import { EditorView } from '../features/editor/EditorView.tsx'
@@ -90,6 +92,26 @@ export function App() {
     }
   }, [session, title])
 
+  const doExport = useCallback(async () => {
+    if (!session) return
+    try {
+      const nextTitle = title.trim() || '未命名作品'
+      const assets = []
+      const source = pendingSource.current
+      if (source && /^image\/(png|jpeg|webp|gif)$/.test(source.type)) assets.push({ id: 'source', type: source.type, data: new Uint8Array(await source.arrayBuffer()) })
+      else if (session.sourceAssetId) {
+        const rec = await (await getVault()).getAsset(session.sourceAssetId)
+        if (rec) assets.push({ id: rec.id, type: rec.type, data: new Uint8Array(await rec.blob.arrayBuffer()) })
+      }
+      const project = toProject({ ...session, title: nextTitle, ...(assets[0] ? { sourceAssetId: assets[0].id } : {}) })
+      project.updatedAt = new Date().toISOString()
+      const zip = await exportByproj(project, assets, 'Beads, Yours 0.1.1')
+      downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), safeFilename(nextTitle, 'byproj'))
+    } catch (e) {
+      setSave({ kind: 'error', message: e instanceof Error ? e.message : String(e) })
+    }
+  }, [session, title])
+
   // Ctrl/⌘+S 保存；有未保存改動時離開頁面先提醒
   useEffect(() => {
     if (!session) return
@@ -154,6 +176,9 @@ export function App() {
                   <span className="caption" role="status" aria-live="polite" data-testid="save-status">
                     {saveText}
                   </span>
+                  <button type="button" className="btn" onClick={() => void doExport()} title="导出 .byproj 专案档（含原图），可在别的设备导入">
+                    导出
+                  </button>
                   <button type="button" className="btn btn-primary" onClick={() => void doSave()} disabled={save.kind === 'saving'} title="保存（Ctrl+S）">
                     保存
                   </button>
@@ -185,7 +210,7 @@ export function App() {
                   打不开：{openError}
                 </p>
               ) : null}
-              <Library onOpen={(id) => void onOpenSaved(id)} refreshKey={libraryKey} />
+              <Library onOpen={(id) => void onOpenSaved(id)} refreshKey={libraryKey} importSlot={<ImportButton onImported={() => setLibraryKey((k) => k + 1)} />} />
             </section>
 
             <section id="sample" className="panel" aria-labelledby="sample-title">
