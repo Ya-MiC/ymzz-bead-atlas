@@ -153,7 +153,7 @@ input, select, button, textarea { font: inherit; color: inherit; }
 /* 編輯器（BY-008） */
 .editor { display: grid; gap: var(--space-4); min-width: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
+.toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: auto; }
 .seg { display: inline-flex; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--by-border); border-radius: var(--radius-pill); }
 .seg .btn { border-color: transparent; min-height: calc(var(--tap-min) - var(--space-2)); }
 .seg-btn {
@@ -175,7 +175,8 @@ input, select, button, textarea { font: inherit; color: inherit; }
 }
 .material-row:hover, .material-row[aria-pressed="true"] { background: var(--by-selection); }
 .material-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--by-text-secondary); }
-.code, .num { font-variant-numeric: tabular-nums; }
+.mat-code, .num { font-variant-numeric: tabular-nums; }
+.mat-code { font-weight: 600; }
 
 @media (max-width: 767px) {
   .field-row { grid-template-columns: minmax(0, 1fr); }
