@@ -12,7 +12,7 @@
 
 ## 2. 能力
 
-1. 15 個品牌、2093 個色號：MARD、Hama Midi、Mini、Maxi、Perler、Mini、Caps、Nabbi、Artkal A/C/M/R/S、Yant、Diamond Dotz。
+1. 15 個品牌、2093 個色號：MARD、Hama Midi、Hama Mini、Hama Maxi、Perler、Perler Mini、Perler Caps、Nabbi、Artkal A、Artkal C、Artkal M、Artkal R、Artkal S、Yant、Diamond Dotz。品牌名只用來標明色號相容，與各品牌無關（見 `NOTICE.md`）。
 2. 每個色號都標明品牌、豆徑與色系，輸出材料表帶品牌欄，不會混淆不同品牌的同名色號。
 3. CIEDE2000 色差匹配，附 Sharma 2005 參考組自檢，輸出逐格 ΔE00 與整體統計。
 4. 使用者自訂色卡：覆寫色值、新增色號、載入整份自訂 CSV，並可存成「默認1」「默認2」或任意名稱的預設。
@@ -156,6 +156,6 @@ dsh plugin --profile web remove @ymzz/bead-atlas
 5. **改色後下載的還是舊顏色**：改色只先更新畫面與材料表；按「以改色重新生成圖紙」後，新任務的下載檔才是改色版。
 6. **有些色號在改色清單裡是灰的**：那些色號的色值和清單中更早的色號完全相同，引擎會把它歸為較早的那個，請直接選那一個。
 7. **HEX 和實體豆子顏色不同**：HEX 是螢幕參考值，購買前請用實體色卡核對。
-8. **圖片會不會上傳到網路**：不會。圖片只在本機 DSH 與本機磁碟之間流動，轉換由本機 Python 完成。
+8. **圖片會不會上傳到網路**：本插件不會把圖片傳到網路。圖片只在本機 DSH 與本機磁碟之間流動，轉換由本機 Python 完成。DSH 本身或你在 DSH 裡使用的 AI 模型如何處理資料，請看 DSH 的說明。
 
 技術細節、安全邊界與已知限制見 [`docs/DSH-PLUGIN.md`](docs/DSH-PLUGIN.md)；每個版本做了什麼見 [`CHANGELOG.md`](CHANGELOG.md)。
