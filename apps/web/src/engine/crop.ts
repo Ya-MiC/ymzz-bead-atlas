@@ -21,6 +21,8 @@ export const isFull = (c: Crop, w: number, h: number) => c.x === 0 && c.y === 0 
 
 /** 由兩個角點（任意順序）建立裁切框；square 時取較短邊做正方形，朝拖動方向延伸。 */
 export function cropFromPoints(ax: number, ay: number, bx: number, by: number, square: boolean, imgW: number, imgH: number): Crop {
+  // 先取整數，正方形才不會因為 x 與寬各自四捨五入而差 1 像素
+  ;[ax, ay, bx, by] = [ax, ay, bx, by].map(Math.round) as [number, number, number, number]
   let w = Math.abs(bx - ax)
   let h = Math.abs(by - ay)
   if (square) {

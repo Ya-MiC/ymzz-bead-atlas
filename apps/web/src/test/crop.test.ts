@@ -11,6 +11,10 @@ describe('crop geometry', () => {
   it('builds from two points in any direction; square stays inside', () => {
     expect(cropFromPoints(50, 40, 10, 10, false, 100, 50)).toEqual({ x: 10, y: 10, width: 40, height: 30 })
     expect(cropFromPoints(90, 10, 100, 50, true, 100, 50)).toEqual({ x: 90, y: 10, width: 10, height: 10 })
+    // 小數座標：正方形仍是正方形
+    const sq = cropFromPoints(10.6, 10.6, 40.4, 60.2, true, 100, 100)
+    expect(sq.width).toBe(sq.height)
+    expect(sq).toEqual({ x: 11, y: 11, width: 29, height: 29 })
   })
   it('moves without leaving the image and resizes from the corner', () => {
     const c = { x: 10, y: 10, width: 20, height: 20 }
