@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { unzipSync, strFromU8 } from 'fflate'
 import { fileURLToPath } from 'node:url'
 
 const IMAGE = fileURLToPath(new URL('../../../tests/golden/images/resize-photo-48.png', import.meta.url))
@@ -88,12 +89,25 @@ test('upload → edit → save → reload → export → import, with no network
   await expect(page.getByLabel('作品名称')).toHaveValue('端到端测试作品')
   await expect.poll(() => totalBeads(page)).toBe(edited)
 
-  // 匯出 .byproj
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '导出' }).click()])
+  // 匯出 .byproj：預設不含原圖（隱私）
+  await page.getByRole('button', { name: '导出' }).click()
+  await expect(page.getByRole('radio', { name: /不含原图/ })).toBeChecked()
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '下载' }).click()])
   expect(download.suggestedFilename()).toBe('端到端测试作品.byproj')
   const path = await download.path()
-  const bytes = readFileSync(path)
-  expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK')
+  const entries = unzipSync(new Uint8Array(readFileSync(path)))
+  expect(Object.keys(entries).sort()).toEqual(['manifest.json', 'project.json'])
+  expect(JSON.parse(strFromU8(entries['project.json']!)).sourceAssetId).toBeUndefined()
+
+  // 選「含原圖」：原圖跟著匯出，位元組與上傳的一樣
+  await page.getByRole('radio', { name: /^含原图/ }).check()
+  const [withSrc] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '下载' }).click()])
+  const full = unzipSync(new Uint8Array(readFileSync(await withSrc.path())))
+  const assetName = Object.keys(full).find((k) => k.startsWith('assets/'))!
+  expect(assetName).toMatch(/\.png$/)
+  expect(Buffer.from(full[assetName]!).equals(readFileSync(IMAGE))).toBe(true)
+  expect(JSON.parse(strFromU8(full['project.json']!)).sourceAssetId).toBe(assetName.slice(7, -4))
+  await page.getByRole('button', { name: '关闭' }).click()
 
   // 匯入同一檔 → 另存為副本
   await page.getByRole('button', { name: '返回' }).click()

@@ -31,7 +31,7 @@
 |---|---|---|
 | `manifest.json` | 是 | `format: "beads-yours.byproj"`、`formatVersion: 1`、`createdBy`、`projectId`、每個檔案的 `path`／`sha256`／`bytes` |
 | `project.json` | 是 | `serializeProject` 輸出 |
-| `assets/<id>.<png\|jpg\|webp\|gif>` | 否 | 原圖。匯出時會一併帶上（按鈕提示「含原图」） |
+| `assets/<id>.<png\|jpg\|webp\|gif>` | 否 | 原圖。**預設不帶**（隱私）；匯出面板選「含原图」才會帶上，`project.json` 的 `sourceAssetId` 也只在帶上時保留 |
 
 匯出時固定 mtime 為作品的 `updatedAt`，同內容匯出的位元組相同。
 
