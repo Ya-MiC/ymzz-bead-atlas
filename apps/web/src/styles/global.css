@@ -352,3 +352,23 @@ input, select, button, textarea { font: inherit; color: inherit; }
   .toolbar { gap: var(--space-2); }
   .toolbar .seg { flex-wrap: wrap; }
 }
+
+/* 下載／安裝頁（download.html）：只用 xs / base / lg / 2xl 四級字、4px 間距、無襯線字體 */
+.dl { gap: var(--space-6); }
+.dl-hero { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-12) 0 var(--space-2); }
+.dl-copy { display: grid; gap: var(--space-2); min-width: 0; }
+.dl-copy-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.dl-code {
+  margin: 0; padding: var(--space-3) var(--space-4);
+  background: var(--by-canvas); border: 1px solid var(--by-border); border-radius: var(--radius-md);
+  overflow-x: auto; white-space: pre;
+  font-family: var(--font-ui); font-size: var(--t-xs); line-height: var(--lh-body);
+}
+.dl-code code { font: inherit; }
+.dl-code-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dl-copy-status:empty { display: none; }
+.dl-list { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-2); }
+.btn-sm { padding: 0 var(--space-4); font-size: var(--t-xs); }
+@media (max-width: 767px) {
+  .dl-hero { padding: var(--space-8) 0 0; }
+}

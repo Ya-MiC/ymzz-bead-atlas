@@ -3,9 +3,11 @@
  * 事實來源與查證日期見 docs/SVG_MODELS.md、docs/SVG_INPUT.md（2026-12-02）。
  */
 import { appEn, appZhCN, appZhHant } from './app.ts'
+import { dlEn, dlZhCN, dlZhHant } from './download.ts'
 
 const zhCN = {
   ...appZhCN,
+  ...dlZhCN,
   'vec.open': '向量化模型',
   'vec.close': '收起',
   'vec.title': '向量化模型（可选）',
@@ -135,6 +137,7 @@ type Dict = Record<MessageKey, string>
 
 const zhHant: Dict = {
   ...appZhHant,
+  ...dlZhHant,
   'vec.open': '向量化模型',
   'vec.close': '收起',
   'vec.title': '向量化模型（選用）',
@@ -261,6 +264,7 @@ const zhHant: Dict = {
 
 const en: Dict = {
   ...appEn,
+  ...dlEn,
   'vec.open': 'Vectorize models',
   'vec.close': 'Close',
   'vec.title': 'Vectorize models (optional)',
