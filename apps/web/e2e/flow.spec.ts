@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { unzipSync, strFromU8 } from 'fflate'
 import { fileURLToPath } from 'node:url'
+import { useCropRatio } from './helpers.ts'
 
 const IMAGE = fileURLToPath(new URL('../../../tests/golden/images/resize-photo-48.png', import.meta.url))
 const SHOTS = process.env.SHOTS_DIR
@@ -43,12 +44,13 @@ test('upload → edit → save → reload → export → import, with no network
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('把灵感拼成真的作品')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('把照片变成能照着拼的拼豆图纸')
   await expect(page.getByText('还没有保存的作品。')).toBeVisible()
   await shot(page, '01-home', project)
 
   // 上傳 → Worker 生成
   await page.locator('input[type="file"][accept^="image/"]').setInputFiles(IMAGE)
+  await useCropRatio(page)
   await page.getByLabel('宽度（格）').fill('32')
   await page.getByLabel('最多色数', { exact: true }).fill('12')
   await page.getByRole('button', { name: '生成图纸' }).click()
@@ -187,6 +189,7 @@ test('design rules: ≤4 font sizes, 4px spacing grid, reduced motion respected'
   }
   await assertRules('home')
   await page.locator('input[type="file"][accept^="image/"]').setInputFiles(IMAGE)
+  await useCropRatio(page)
   await expect(page.getByTestId('grid-summary')).toBeVisible()
   await assertRules('create-settings')
   await page.getByLabel('宽度（格）').fill('24')

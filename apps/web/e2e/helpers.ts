@@ -85,3 +85,13 @@ export async function sampleCropImage(page: Page, points: Array<[number, number]
     return pts.map(([x, y]) => Array.from(g.getImageData(x, y, 1, 1).data) as [number, number, number, number])
   }, points)
 }
+
+/**
+ * 產品化後新使用者的預設是 MARD 52×52 迷你板（固定尺寸）。舊測試驗的是「按裁切比例、寬 48」的行為，
+ * 上傳後先切回那個模式再繼續（功能本身沒變，只是預設值不同）。
+ */
+export async function useCropRatio(page: Page, width = 48): Promise<void> {
+  await page.getByLabel('常用尺寸').selectOption('ratio')
+  await page.getByRole('button', { name: '整张图' }).click()
+  await page.getByLabel('宽度（格）').fill(String(width))
+}

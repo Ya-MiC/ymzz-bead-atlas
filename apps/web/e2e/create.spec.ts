@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
+import { useCropRatio } from './helpers.ts'
 
 const IMAGE = fileURLToPath(new URL('../../../tests/golden/images/resize-photo-48.png', import.meta.url))
 const SHOTS = process.env.SHOTS_DIR
@@ -25,6 +26,7 @@ async function uploadTwoTone(page: Page) {
 test('settings preview: square crop, grid size and physical size', async ({ page }, info) => {
   await page.goto('/')
   await page.locator('input[type="file"][accept^="image/"]').setInputFiles(IMAGE)
+  await useCropRatio(page)
   await expect(page.getByTestId('crop-size')).toHaveText('220×160 像素')
   await expect(page.getByTestId('grid-summary')).toContainText('48×35 格')
   await page.getByRole('button', { name: '正方形' }).click()
@@ -57,6 +59,7 @@ test('settings preview: square crop, grid size and physical size', async ({ page
 test('crop really limits pixels: right half of a red/blue image gives only blue beads', async ({ page }) => {
   await page.goto('/')
   await uploadTwoTone(page)
+  await useCropRatio(page)
   await expect(page.getByTestId('crop-size')).toHaveText('200×100 像素')
   const area = (await page.getByTestId('crop-area').boundingBox())!
   // 從中線右側一點拖到右下角
@@ -76,6 +79,7 @@ test('crop really limits pixels: right half of a red/blue image gives only blue 
   page.once('dialog', (d) => void d.accept())
   await page.getByRole('button', { name: '返回' }).click()
   await uploadTwoTone(page)
+  await useCropRatio(page)
   await page.getByLabel('宽度（格）').fill('16')
   await page.getByRole('button', { name: '生成图纸' }).click()
   await expect(page.getByLabel('作品名称')).toBeVisible({ timeout: 20_000 })

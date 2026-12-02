@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { sampleCropImage, uploadBlocks } from './helpers.ts'
+import { sampleCropImage, uploadBlocks, useCropRatio } from './helpers.ts'
 
 const SHOTS = process.env.SHOTS_DIR
 const ENDPOINT = 'http://127.0.0.1:10000'
@@ -122,6 +122,7 @@ test('tracer: code loads only after choosing it and uploading; result is a flat-
   await page.getByTestId('vec-use-tracer').click()
   expect(watch.urls.some((u) => /trace\.worker/.test(u))).toBe(false)
   await uploadBlocks(page, 600, 300)
+  await useCropRatio(page)
   await expect(page.getByTestId('vec-note')).toContainText('描成 SVG', { timeout: 30_000 })
   await expect(page.getByTestId('vec-note')).toHaveAttribute('data-fallback', 'false')
   expect(watch.urls.some((u) => /trace\.worker/.test(u))).toBe(true)
@@ -165,6 +166,7 @@ test('endpoint: health check → use → upload goes to the local service, comes
   await expect(page.locator('#create-file-hint')).not.toContainText('不上传')
   await expect(page.locator('p.privacy')).toContainText('127.0.0.1:10000')
   await uploadBlocks(page, 600, 300)
+  await useCropRatio(page)
   await expect(page.getByTestId('vec-note')).toContainText('Unlimited-SVG', { timeout: 30_000 })
   await expect(page.getByTestId('vec-note')).toHaveAttribute('data-fallback', 'false')
   // 請求內容：官方模型名、提示詞、串流、一張 2048×2048 PNG（灰底、原圖置中）
@@ -217,6 +219,7 @@ test('endpoint down or failing: falls back to the original picture with a clear 
     await expect(page.getByTestId('vec-note')).toContainText(expected, { timeout: 30_000 })
     await expect(page.getByTestId('vec-note')).toHaveAttribute('data-fallback', 'true')
     await expect(page.getByTestId('vec-note')).toContainText('原图')
+    await useCropRatio(page, 20)
     await expect(page.getByTestId('crop-size')).toHaveText('600×300 像素') // 原圖，沒丟
     await expect(page.getByRole('button', { name: '生成图纸' })).toBeEnabled()
   }
@@ -315,6 +318,7 @@ test('keyboard: the panel opens from the header button, Escape-free close button
   await page.getByRole('button', { name: '收起' }).click()
   await expect(page.getByTestId('vectorize-panel')).toHaveCount(0)
   // 建立頁的摘要行有「更改」按鈕，點了會打開面板
+  await page.getByText('高级：让边缘更清晰').click()
   await page.getByTestId('vec-summary').getByRole('button', { name: '更改' }).click()
   await expect(page.getByTestId('vectorize-panel')).toBeVisible()
 })

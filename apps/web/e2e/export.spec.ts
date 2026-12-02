@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { useCropRatio } from './helpers.ts'
 import { pngOrigin, PNG_LAYOUT, type PatternJson } from '../src/features/export/formats.ts'
 
 const IMAGE = fileURLToPath(new URL('../../../tests/golden/images/resize-photo-48.png', import.meta.url))
@@ -15,6 +16,7 @@ async function exportAs(page: Page, label: RegExp): Promise<{ name: string; byte
 test('PNG / CSV / JSON exports match what is on screen', async ({ page }, info) => {
   await page.goto('/')
   await page.locator('input[type="file"][accept^="image/"]').setInputFiles(IMAGE)
+  await useCropRatio(page)
   await page.getByLabel('宽度（格）').fill('32')
   await page.getByLabel('最多色数', { exact: true }).fill('10')
   await page.getByRole('button', { name: '生成图纸' }).click()
@@ -35,7 +37,7 @@ test('PNG / CSV / JSON exports match what is on screen', async ({ page }, info) 
   const total = onScreen.reduce((s, m) => s + m.count, 0)
 
   await page.getByRole('button', { name: '导出' }).click()
-  await expect(page.getByRole('radio', { name: /图纸 PNG/ })).toBeChecked() // 預設 PNG
+  await expect(page.getByRole('radio', { name: /^打印图纸 PDF/ })).toBeChecked() // 預設：可列印的分板 PDF
 
   const json = await exportAs(page, /图纸数据 JSON/)
   expect(json.name).toBe('resize-photo-48.json')

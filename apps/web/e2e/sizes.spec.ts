@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { uploadSynthetic } from './helpers.ts'
+import { uploadSynthetic, useCropRatio } from './helpers.ts'
 
 const SHOTS = process.env.SHOTS_DIR
 
@@ -76,6 +76,7 @@ test('SVG upload is sanitised, rasterised to 2048 px, and turned into a pattern'
   </svg>`
   await page.goto('/')
   await page.locator('input[type="file"][accept*="svg"]').setInputFiles({ name: 'two-tone.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) })
+  await useCropRatio(page)
   await expect(page.getByTestId('svg-note')).toContainText('已在本机消毒')
   await expect(page.getByTestId('crop-size')).toHaveText('2048×1024 像素')
   await page.getByLabel('常用尺寸').selectOption('custom')
@@ -92,6 +93,7 @@ test('SVG upload is sanitised, rasterised to 2048 px, and turned into a pattern'
 
 test('SVG guide only states verified facts and links to the official sources', async ({ page }) => {
   await page.goto('/')
+  await page.getByText('高级：让边缘更清晰').click()
   await page.getByText('想要更清晰的边缘').click()
   const guide = page.getByTestId('svg-guide')
   await expect(guide).toContainText('MIT')
