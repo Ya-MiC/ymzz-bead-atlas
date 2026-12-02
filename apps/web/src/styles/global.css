@@ -127,7 +127,16 @@ main { display: grid; gap: var(--space-4); }
 .pattern-scroll { max-width: 100%; box-sizing: border-box; justify-self: stretch; overflow: auto; padding: var(--space-3); background: var(--by-canvas); border-radius: var(--radius-lg); overscroll-behavior: contain; }
 .pattern-stack { position: relative; }
 .pattern-layer { position: absolute; inset: 0; display: block; }
+.pattern-host { width: 100%; }
+.pattern-overlay { transition: opacity 120ms ease-out; opacity: 0; }
 .pattern-overlay.is-editable { touch-action: none; cursor: crosshair; }
+.pattern-overlay.is-viewonly { touch-action: none; cursor: grab; }
+@media (prefers-reduced-motion: reduce) { .pattern-overlay { transition: none; } }
+.hover-readout { min-height: var(--space-4); display: flex; gap: var(--space-3); justify-content: space-between; margin: 0; }
+.guide { border: 1px solid var(--by-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
+.guide summary { cursor: pointer; }
+.guide-body { display: grid; gap: var(--space-2); padding-top: var(--space-2); }
+.guide-body ol { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-2); }
 
 /* 表單（BY-006b 最小版）：字級沿用正文，不讓瀏覽器預設 13.33px 混入 */
 input, select, button, textarea { font: inherit; color: inherit; }

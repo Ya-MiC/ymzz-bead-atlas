@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { cropFromPoints, moveCrop, resizeCrop, type Crop } from '../../engine/crop.ts'
+import { cropFromPoints, cropFromPointsAspect, moveCrop, resizeCrop, resizeCropAspect, type Crop } from '../../engine/crop.ts'
 
 interface Props {
   /** 預覽用的圖片網址（object URL） */
@@ -7,7 +7,8 @@ interface Props {
   imgW: number
   imgH: number
   crop: Crop
-  square: boolean
+  /** 鎖定寬高比（寬／高）；null＝自由。正方形＝1，固定板型＝W/H。 */
+  aspect: number | null
   onChange: (c: Crop) => void
 }
 
@@ -17,7 +18,9 @@ type Drag = { mode: 'new'; ax: number; ay: number } | { mode: 'move'; px: number
  * 裁切：在預覽上拖出新框（整張圖時在任何位置拖都是畫新框）、拖框內移動、拖右下角改大小。
  * 鍵盤：方向鍵移動，Shift＋方向鍵改大小（每次 1%）。
  */
-export function CropBox({ src, imgW, imgH, crop, square, onChange }: Props) {
+export function CropBox({ src, imgW, imgH, crop, aspect, onChange }: Props) {
+  const newCrop = (ax: number, ay: number, bx: number, by: number) => (aspect ? cropFromPointsAspect(ax, ay, bx, by, aspect, imgW, imgH) : cropFromPoints(ax, ay, bx, by, false, imgW, imgH))
+  const sizeCrop = (c: Crop, dw: number, dh: number) => (aspect ? resizeCropAspect(c, dw, dh, aspect, imgW, imgH) : resizeCrop(c, dw, dh, false, imgW, imgH))
   const wrap = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
   const [scale, setScale] = useState(1)
@@ -53,9 +56,9 @@ export function CropBox({ src, imgW, imgH, crop, square, onChange }: Props) {
     const p = toImg(e)
     if (d.mode === 'new') {
       if (Math.abs(p.x - d.ax) < 2 && Math.abs(p.y - d.ay) < 2) return
-      onChange(cropFromPoints(d.ax, d.ay, p.x, p.y, square, imgW, imgH))
+      onChange(newCrop(d.ax, d.ay, p.x, p.y))
     } else if (d.mode === 'move') onChange(moveCrop(d.start, p.x - d.px, p.y - d.py, imgW, imgH))
-    else onChange(resizeCrop(d.start, p.x - d.px, p.y - d.py, square, imgW, imgH))
+    else onChange(sizeCrop(d.start, p.x - d.px, p.y - d.py))
   }
   const onUp = () => {
     drag.current = null
@@ -67,7 +70,7 @@ export function CropBox({ src, imgW, imgH, crop, square, onChange }: Props) {
     const v = d[e.key]
     if (!v) return
     e.preventDefault()
-    onChange(e.shiftKey ? resizeCrop(crop, v[0], v[1], square, imgW, imgH) : moveCrop(crop, v[0], v[1], imgW, imgH))
+    onChange(e.shiftKey ? sizeCrop(crop, v[0], v[1]) : moveCrop(crop, v[0], v[1], imgW, imgH))
   }
 
   const s = scale
