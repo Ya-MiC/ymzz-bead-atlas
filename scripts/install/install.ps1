@@ -20,8 +20,7 @@ What it does (nothing else):
 It reports Python / Pillow status but does not install them.
 
 Environment overrides: BEAD_ATLAS_VERSION (default latest), BEAD_ATLAS_SHA512, BEAD_ATLAS_DSH_VERSION
-(default 0.2.2-rc.5), BEAD_ATLAS_PROFILE (default web), BEAD_ATLAS_HOME, BEAD_ATLAS_REGISTRY,
-BEAD_ATLAS_ALLOW_ADMIN=1.
+(default 0.2.2-rc.5), BEAD_ATLAS_PROFILE (default web), BEAD_ATLAS_HOME, BEAD_ATLAS_REGISTRY.
 #>
 [CmdletBinding()]
 param(
@@ -73,10 +72,12 @@ function Install-BeadAtlas {
 
     if ($dshProfile -notmatch '^[A-Za-z0-9._-]+$') { Exit-Install 'BEAD_ATLAS_PROFILE must be letters, digits, dot, dash or underscore.' }
 
-    if ($onWindows -and $env:BEAD_ATLAS_ALLOW_ADMIN -ne '1') {
+    # GitHub's Windows runners (and some company images) are elevated. Still install into the
+    # current user's folder; do not refuse, because the script never writes under Program Files.
+    if ($onWindows) {
         $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
         if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            Exit-Install 'Please run this in a normal (non-administrator) PowerShell window; it installs into your user folder.'
+            Write-Host "You are running as administrator. Installation continues into your user folder ($prefix); elevated rights are not used. A normal (non-administrator) PowerShell window is preferred." -ForegroundColor Yellow
         }
     }
 

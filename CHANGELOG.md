@@ -10,6 +10,7 @@
 - SkillPay ZIP 的 `content_sha256` 因 LICENSE／NOTICE 變更而改變（新值見 PR 說明；ZIP 不在 repo）。
 - 安裝：`scripts/install/install.sh`、`install.ps1`（一行安裝、SHA-512 校驗、不需管理員、`--uninstall`／`-Uninstall`）；打包版 `scripts/package/`（Windows 安裝程式與可攜版由 GitHub Actions 在 windows-latest 建置）。
 - 官網：網頁版新增「下載／安裝」頁（`download.html`）：打包版、一行命令、npm/pnpm＋給 AI 的提示詞、系統需求、授權與商業授權、常見問題。
+- 修正：`install.ps1` 在以系統管理員執行時改為警告並繼續裝到使用者資料夾（GitHub Windows runner 預設是提升權限，不再因此失敗）。
 - 修正：DSH 安裝插件時會執行 `pnpm`（要在 `PATH` 上，DSH 不自帶）。一行命令安裝會在缺少時把 pnpm 裝到使用者資料夾（不需管理員）；npx 命令改成 `npx -y -p pnpm@11.28.5 -p @deepseek-ai/dsh@… dsh …`；打包版內建 pnpm；`pack:check` 在 Windows 可執行。
 - 發佈：`release.yml` 改為 npm trusted publishing（OIDC、provenance），並把安裝腳本、Windows 安裝程式與 SHA256SUMS 附到 GitHub Release 草稿。
 
