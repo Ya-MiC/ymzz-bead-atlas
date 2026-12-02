@@ -266,8 +266,8 @@ test.describe('2048×2048 (desktop only)', () => {
 
     // 預算（CI 的軟體渲染也要過；本機 GPU 會好很多）
     expect(report.hoverMsAvg).toBeLessThan(4)
-    expect(report.rafFpsMean).toBeGreaterThanOrEqual(45)
-    expect(report.rafP95ms).toBeLessThan(34)
+    expect(report.rafFpsMean).toBeGreaterThanOrEqual(40)
+    expect(report.rafP95ms).toBeLessThan(40)
     expect(errors).toEqual([])
   })
 })

@@ -2,6 +2,17 @@
 
 這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 到 0.1.0 為止都沒有修改；0.1.1 修了 `convert.py` 的 coordinates.csv 空格列 `row` 欄位並補 `NOTICE.md` 無關聯聲明（PR #17），SkillPay ZIP 的 `content_sha256` 因此從 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54` 變成 `dbe45f683181e2fb0a6e12c6e7d4bd3e6993004d8b932dc321d5b333a927978e`。ZIP 本身不在 repo 裡（`dist/` 不追蹤），要不要重新產生並上傳 SkillPay 另行決定。
 
+## 未發佈（分支 feat/sizes-hover-2048）：尺寸預設、SVG 輸入、新懸停、2048×2048
+
+**DSH 插件與 Python 引擎沒有修改**；網頁版（`apps/web`，private）與 workspace 套件有改。npm 版本號未變（尚未發佈）。
+
+- **尺寸**：新增 14 種預設板型（5 mm 14／29／58／87；2.6 mm 50／52／57／78／104；128／256；512／1024／2048）與「自定義 宽×高」（1–2048）；顯示成品厘米與 29×29 底板塊數；裁切框鎖定所選板型的寬高比，並有縮放滑桿。依據與來源見 `docs/BEAD_SIZES.md`。54×54 查不到是標準底板，只能自定義。
+- **SVG 輸入**：可上傳 SVG；本機消毒後點陣化到長邊 2048 px 再裁切；上傳頁有只寫查證過事實的「百度 Unlimited-SVG」教程（`docs/SVG_INPUT.md`）。
+- **懸停**：移除舊的 2 px 聚焦框；新的「中心最高、3×3 浮起、9×9 亮度 0.75、其餘 0.45」，規格與驗收見 `docs/HOVER_SPEC.md`。
+- **2048×2048**：網格上限從 300 放寬到 2048（`GRID_MAX`，只影響網頁版；Python 引擎與 golden 對照仍是 300）；超過 300 走 `matchImageLarge`（測試中與 `matchImage` 逐格相同）；畫面改成視口＋縮略圖，支援縮放（按鈕、Ctrl＋滾輪、雙指）與平移（抓手、空白鍵、中鍵／右鍵）；存檔、`.byproj`、CSV 匯出可用，PNG 匯出大圖時每格縮小。
+- **CI／發佈**：CI 加入 `pack:check` 與 2048 效能報告；新增 `release.yml`（只在推 `v*` 標籤或手動時執行，npm trusted publishing 的 `npm stage publish`，需你在 npmjs.com 批准）、`codeql.yml`、`dependabot.yml`、手動觸發的 `pages-preview.yml`。流程見 `docs/RELEASING.md`。
+- **npm 套件資料**：keywords、`engines.node`；`scripts/check-pack.mjs` 檢查白名單與大小預算。
+
 ## 0.1.1 — 2026-11-30：Beads, Yours Web 地基與本機編輯器（BY-001～BY-011，第三輪 BY-006b／BY-016a）
 
 依《Beads, Yours 總規格 v1.0-draft（2026-11-30）》第 21 章第一、二輪工單（BY-009 懸停場延到 0.1.6）。**DSH 插件程式碼和色卡都沒有修改**；Python 引擎只改了一行（見下方 coordinates.csv）；npm 套件名仍是 `@ymzz/bead-atlas`。新加的 `apps/`、`packages/`、`schemas/`、`tests/golden/` 都不在 npm `files` 白名單內，所以 0.1.1 的 npm tarball 與 0.1.0 相比只差 `package.json`（版本號）、`README.md`、`docs/DSH-PLUGIN.md`、`scripts/convert.py` 和 `NOTICE.md`。
