@@ -230,3 +230,51 @@ input, select, button, textarea { font: inherit; color: inherit; }
   .create-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .choice-grid { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); }
+
+/* 向量化模型面板（SVG_MODELS）：只用 token；字級只有 xs／base／lg（同全站四級之內）；間距 4px 倍數 */
+.header-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; justify-content: flex-end; }
+.vec-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.vec-panel { scroll-margin-top: var(--space-4); }
+.vec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.vec-card {
+  display: grid; gap: var(--space-3); align-content: start; min-width: 0;
+  padding: var(--space-5) var(--space-6);
+  background: var(--by-bg); border: 1px solid var(--by-border); border-radius: var(--radius-lg);
+}
+.vec-card[data-selected="true"] { border-color: var(--by-action); box-shadow: inset 4px 0 0 var(--by-action); }
+.vec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.vec-head h3 { min-width: 0; }
+.vec-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.vec-desc { color: var(--by-text-secondary); max-width: 52em; }
+.vec-facts { margin: 0; display: grid; gap: var(--space-2) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); }
+.vec-fact { display: grid; gap: var(--space-1); align-content: start; min-width: 0; }
+.vec-fact dt { font-size: var(--t-xs); color: var(--by-text-secondary); }
+.vec-fact dd { margin: 0; overflow-wrap: anywhere; }
+.vec-config { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.vec-wide { grid-column: 1 / -1; }
+.vec-config input[type="url"], .vec-config input[type="text"], .vec-config input[type="number"] {
+  min-height: var(--tap-min); padding: 0 var(--space-3); min-width: 0;
+  background: var(--by-surface); border: 1px solid var(--by-border-strong); border-radius: var(--radius-md);
+}
+.vec-config select {
+  min-height: var(--tap-min); padding: 0 var(--space-3);
+  background: var(--by-surface); border: 1px solid var(--by-border-strong); border-radius: var(--radius-md);
+}
+.vec-health { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--by-border); color: var(--by-text-secondary); overflow-wrap: anywhere; }
+.vec-health[data-tone="ok"] { border-color: var(--by-notice); box-shadow: inset 4px 0 0 var(--by-notice); color: var(--by-text); }
+.vec-health[data-tone="warn"] { border-color: var(--by-danger); color: var(--by-text); }
+.vec-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; margin-top: var(--space-2); }
+.vec-code pre {
+  margin: 0; padding: var(--space-3); overflow-x: auto; max-height: 20em;
+  background: var(--by-surface); border: 1px solid var(--by-border); border-radius: var(--radius-md);
+}
+.vec-code pre { font-size: var(--t-xs); }
+.vec-code code { font-family: var(--font-code); font-size: var(--t-xs); line-height: var(--lh-body); white-space: pre; }
+.vec-card .choice-row { padding-left: 0; }
+.vec-card .guide { background: var(--by-surface); }
+@media (max-width: 767px) {
+  .vec-card { padding: var(--space-4); }
+  .vec-config { grid-template-columns: minmax(0, 1fr); }
+  .vec-code { grid-template-columns: minmax(0, 1fr); }
+  .header-actions { justify-content: flex-start; }
+}

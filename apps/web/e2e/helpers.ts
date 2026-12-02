@@ -50,3 +50,38 @@ export async function sampleOverlay(page: Page, x: number, y: number): Promise<O
 export async function overlayData(page: Page): Promise<Record<string, string>> {
   return page.getByTestId('pattern-overlay').evaluate((el) => ({ ...(el as HTMLElement).dataset }) as Record<string, string>)
 }
+
+/** 上傳一張 w×h 的 PNG：左半紅（#e02020）、右半藍（#2040e0）。 */
+export async function uploadBlocks(page: Page, w: number, h: number, name = 'blocks.png'): Promise<void> {
+  await page.evaluate(
+    async ({ w, h, name }) => {
+      const c = new OffscreenCanvas(w, h)
+      const g = c.getContext('2d')!
+      g.fillStyle = '#e02020'
+      g.fillRect(0, 0, w / 2, h)
+      g.fillStyle = '#2040e0'
+      g.fillRect(w / 2, 0, w / 2, h)
+      const blob = await c.convertToBlob({ type: 'image/png' })
+      const input = document.querySelector<HTMLInputElement>('input[type="file"][accept^="image/"]')!
+      const dt = new DataTransfer()
+      dt.items.add(new File([blob], name, { type: 'image/png' }))
+      input.files = dt.files
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    },
+    { w, h, name },
+  )
+}
+
+/** 讀裁切預覽圖（img.crop-img）在原始像素座標的顏色。 */
+export async function sampleCropImage(page: Page, points: Array<[number, number]>): Promise<Array<[number, number, number, number]>> {
+  return page.locator('img.crop-img').evaluate(async (el, pts) => {
+    const img = el as HTMLImageElement
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.naturalWidth
+    c.height = img.naturalHeight
+    const g = c.getContext('2d')!
+    g.drawImage(img, 0, 0)
+    return pts.map(([x, y]) => Array.from(g.getImageData(x, y, 1, 1).data) as [number, number, number, number])
+  }, points)
+}

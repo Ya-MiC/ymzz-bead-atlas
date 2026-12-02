@@ -10,6 +10,7 @@
 | Vite modulepreload polyfill | 8.4.0 | MIT | 載入模組 | https://github.com/vitejs/vite |
 | idb | 8.0.4 | ISC | 本機作品庫（IndexedDB） | https://github.com/jakearchibald/idb |
 | fflate | 0.8.3 | MIT | .byproj 專案檔壓縮／解壓 | https://github.com/101arrowz/fflate |
+| imagetracerjs | 1.2.6 | Unlicense（公共領域） | 選用的「瀏覽器內描摹」（只在 Web Worker 的獨立檔案裡，選用後才載入） | https://github.com/jankovicsandras/imagetracerjs |
 | maxcleme/beadcolors 色卡 | 固定提交 `f97ff42` | MIT | 15 個品牌的色號與參考色 | https://github.com/maxcleme/beadcolors |
 | Pillow 縮放演算法（移植） | 13.0.0 | MIT-CMU（HPND） | `packages/engine-adapter/src/resize.ts` 由 Pillow `Resample.c` 移植為 TypeScript | https://github.com/python-pillow/Pillow ，見 `packages/engine-adapter/THIRD_PARTY.md` |
 

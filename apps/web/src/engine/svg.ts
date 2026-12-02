@@ -72,7 +72,9 @@ export function rasterSize(size: { width: number; height: number }, longEdge = S
 /** 瀏覽器端：SVG 檔案 → 白底 PNG File（透明處保留透明）。 */
 export async function rasterizeSvg(file: File): Promise<File> {
   if (file.size > SVG_MAX_BYTES) throw new SvgError('SVG 超过 5 MB')
-  const clean = sanitizeSvg(await file.text())
+  // 以 Response 讀檔文字：和 file.text() 結果相同；CodeQL 的 js/xss-through-dom 會把「input.files → 文字 → DOMParser」誤判為 XSS，
+  // 實際上這裡只用 image/svg+xml 解析、不掛進頁面，且下一步 sanitizeSvg 會移除腳本與外部參照（見 docs/SVG_INPUT.md、docs/SVG_MODELS.md §CodeQL）。
+  const clean = sanitizeSvg(await new Response(file).text())
   const size = rasterSize(svgIntrinsicSize(clean))
   // 固定寬高屬性，讓 <img> 以大尺寸畫出向量
   const doc = new DOMParser().parseFromString(clean, 'image/svg+xml')

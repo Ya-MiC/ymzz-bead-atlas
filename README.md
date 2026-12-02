@@ -172,6 +172,6 @@ pnpm run web:dev      # 開發伺服器
 pnpm run web:e2e      # Playwright 端到端測試（1440 與 390 寬；含 2048×2048 效能預算）
 ```
 
-格式與規格：[`docs/EXPORT_FORMATS.md`](docs/EXPORT_FORMATS.md)、[`docs/LOCAL_VAULT.md`](docs/LOCAL_VAULT.md)、[`docs/BEAD_SIZES.md`](docs/BEAD_SIZES.md)（尺寸與底板）、[`docs/SVG_INPUT.md`](docs/SVG_INPUT.md)（SVG 與百度 Unlimited-SVG 查證）、[`docs/HOVER_SPEC.md`](docs/HOVER_SPEC.md)（懸停規格與驗收）、[`docs/RELEASING.md`](docs/RELEASING.md)（發佈流程）。
+格式與規格：[`docs/EXPORT_FORMATS.md`](docs/EXPORT_FORMATS.md)、[`docs/LOCAL_VAULT.md`](docs/LOCAL_VAULT.md)、[`docs/BEAD_SIZES.md`](docs/BEAD_SIZES.md)（尺寸與底板）、[`docs/SVG_INPUT.md`](docs/SVG_INPUT.md)（SVG 與百度 Unlimited-SVG 查證）、[`docs/SVG_MODELS.md`](docs/SVG_MODELS.md)（向量化模型面板：自己選、自己下載）、[`docs/HOVER_SPEC.md`](docs/HOVER_SPEC.md)（懸停規格與驗收）、[`docs/RELEASING.md`](docs/RELEASING.md)（發佈流程）。
 
 ![懸停效果：中心最高、3×3 浮起、9×9 稍暗、其餘壓暗](docs/screenshots/hover/hover-48x48.png)

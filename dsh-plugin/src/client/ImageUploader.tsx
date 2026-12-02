@@ -70,7 +70,7 @@ export function ImageUploader({ t, image, disabled, onPick, onClear, problem }: 
             )
           : (
             <figure className={css.pickedFigure}>
-              <img className={css.pickedImage} src={image.url} alt={image.name} />
+              <img className={css.pickedImage} src={/["&<>]/.test(image.url) ? '' : image.url} alt={image.name} />
               <figcaption className={css.pickedCaption}>
                 <span className={css.fileName} title={image.name}>{image.name}</span>
                 <span className={css.muted}>

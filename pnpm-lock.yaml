@@ -63,6 +63,9 @@ importers:
       '@ymzz/bead-local-vault':
         specifier: workspace:*
         version: link:../../packages/local-vault
+      imagetracerjs:
+        specifier: 1.2.6
+        version: 1.2.6
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -530,6 +533,9 @@ packages:
 
   idb@8.0.4:
     resolution: {integrity: sha512-jd0ITCrN+Zah4J7R/Z2jnR3W7A4BXDAjmo62MwWuSjxCiueUAf7X5rbodEdidWzeknwXHmLpdZkoiiCppNi30Q==}
+
+  imagetracerjs@1.2.6:
+    resolution: {integrity: sha512-LKJlnKmXFzDdh6IZtXTyBxXcCLTAkwgKYS+NMiPXiXVnlTLjQC8fq7U89laUSgHtypJB3TdMMDK4ecG5NI/Cgw==}
 
   is-potential-custom-element-name@1.0.1:
     resolution: {integrity: sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==}
@@ -1196,6 +1202,8 @@ snapshots:
       - '@noble/hashes'
 
   idb@8.0.4: {}
+
+  imagetracerjs@1.2.6: {}
 
   is-potential-custom-element-name@1.0.1: {}
 

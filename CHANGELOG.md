@@ -2,6 +2,15 @@
 
 這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 到 0.1.0 為止都沒有修改；0.1.1 修了 `convert.py` 的 coordinates.csv 空格列 `row` 欄位並補 `NOTICE.md` 無關聯聲明（PR #17），SkillPay ZIP 的 `content_sha256` 因此從 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54` 變成 `dbe45f683181e2fb0a6e12c6e7d4bd3e6993004d8b932dc321d5b333a927978e`。ZIP 本身不在 repo 裡（`dist/` 不追蹤），要不要重新產生並上傳 SkillPay 另行決定。
 
+## 未發佈（分支 feat/svg-model-picker）：向量化模型面板、CodeQL 誤報修正
+
+**DSH 插件與 Python 引擎的行為沒有改**（`ImageUploader.tsx` 只多一個 `src` 把關，見下）；網頁版（`apps/web`，private）有改。npm 版本號未變。
+
+- **向量化模型面板**（設定 →「向量化模型」，header 按鈕）：仿 t3code 語音模型清單的卡片式選擇——內建（預設）、瀏覽器內描摹（imagetracerjs 1.2.6，Unlicense，Worker 內、選用後才載入，21.4 KB）、百度 Unlimited-SVG（使用者自己啟動的本機 vLLM 服務：官方連結、逐步指令可複製、位址／模型名／溫度／逾時、檢測連線、通過才能選用）、VTracer／Potrace 命令列指南。不自動下載、不遙測、設定只存 `localStorage`；任何失敗退回原圖；非本機位址預設拒絕。zh-CN／zh-Hant／en。文件：`docs/SVG_MODELS.md`；截圖：`docs/screenshots/svg-models/`。
+- 建立圖紙頁多一行「向量化：目前方法［更改］」，選了本機服務時隱私說明會明講圖片送去哪個主機。
+- **CodeQL**：修掉 PR #22 的兩個（加 main 上第三個）`js/xss-through-dom` 誤報，行為不變；診斷見 `docs/SVG_MODELS.md`。
+- 測試：網頁單元 74 → 134；e2e 27 通過／7 略過 → 47 通過／7 略過。
+
 ## 未發佈（分支 feat/sizes-hover-2048）：尺寸預設、SVG 輸入、新懸停、2048×2048
 
 **DSH 插件與 Python 引擎沒有修改**；網頁版（`apps/web`，private）與 workspace 套件有改。npm 版本號未變（尚未發佈）。

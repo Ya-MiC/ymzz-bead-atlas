@@ -12,6 +12,10 @@ import { Library } from '../features/library/Library.tsx'
 import { getVault } from '../features/library/vaultClient.ts'
 import { fromProject, newSession, toProject, type Session } from '../features/project/session.ts'
 import { brandById } from '../engine/palettes.ts'
+import { VectorizePanel } from '../features/settings/VectorizePanel.tsx'
+import { makeT, useLocale } from '../i18n/index.ts'
+import { useSettings } from '../engine/vectorize/store.ts'
+import { activeEndpointHost } from '../engine/vectorize/endpoint.ts'
 
 const upcoming = [
   { title: '多品牌材料', body: '一件作品分成几个部件，每个部件选自己的品牌和珠径。' },
@@ -43,6 +47,11 @@ export function App() {
   const [openError, setOpenError] = useState('')
   const [exportError, setExportError] = useState('')
   const [exportOpen, setExportOpen] = useState(false)
+  const [vecOpen, setVecOpen] = useState(false)
+  const locale = useLocale()
+  const t = makeT(locale)
+  const vecSettings = useSettings()
+  const endpointHost = activeEndpointHost(vecSettings.method, vecSettings.endpoint)
   const pendingSource = useRef<Blob | null>(null)
   const savedRevision = useRef(0)
 
@@ -178,7 +187,14 @@ export function App() {
         <a className="brand" href="./">
           Beads, Yours
         </a>
-        <span className="chip">0.1.1 开发版</span>
+        <span className="header-actions">
+          {session ? null : (
+            <button type="button" className="btn" aria-expanded={vecOpen} aria-controls="vectorize" onClick={() => setVecOpen((o) => !o)} data-testid="vec-open">
+              {t('vec.open')}
+            </button>
+          )}
+          <span className="chip">0.1.1 开发版</span>
+        </span>
       </header>
 
       <main id="main">
@@ -233,6 +249,7 @@ export function App() {
           </section>
         ) : (
           <>
+            {vecOpen ? <VectorizePanel onClose={() => setVecOpen(false)} /> : null}
             <section className="hero" aria-labelledby="hero-title">
               <h1 id="hero-title">把灵感拼成真的作品</h1>
               <p className="lead">从一张图片开始，得到能照着拼的图纸、清楚的材料表，作品留在你自己手里。</p>
@@ -240,7 +257,13 @@ export function App() {
 
             <section id="create" className="panel" aria-labelledby="create-title">
               <h2 id="create-title">从图片开始</h2>
-              <CreatePanel onCreated={onCreated} />
+              <CreatePanel
+                onCreated={onCreated}
+                onOpenVectorize={() => {
+                  setVecOpen(true)
+                  requestAnimationFrame(() => document.getElementById('vectorize')?.scrollIntoView({ block: 'start' }))
+                }}
+              />
             </section>
 
             <section id="library" className="panel" aria-labelledby="library-title">
@@ -272,7 +295,7 @@ export function App() {
           </>
         )}
 
-        <p className="privacy">你的图片只在本浏览器里处理，本网站不会把图片发送到任何服务器。作品保存在你的设备上，可随时导出或删除。</p>
+        <p className="privacy">你的图片只在本浏览器里处理，本网站不会把图片发送到任何服务器。作品保存在你的设备上，可随时导出或删除。{endpointHost ? ` ${t('vec.privacyNote', { host: endpointHost })}` : ''}</p>
       </main>
 
       <footer className="site-footer">

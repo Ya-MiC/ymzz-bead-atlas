@@ -9,6 +9,11 @@ import { looksLikeSvg, rasterizeSvg, SvgError } from '../../engine/svg.ts'
 import { SvgGuide } from './SvgGuide.tsx'
 import { MAX_BYTES, sniffImage } from '../../engine/fileCheck.ts'
 import { CropBox } from './CropBox.tsx'
+import { makeT, useLocale } from '../../i18n/index.ts'
+import { getSettings, useSettings } from '../../engine/vectorize/store.ts'
+import { activeEndpointHost } from '../../engine/vectorize/endpoint.ts'
+import { vectorizeRaster, type VectorizeOutcome } from '../../engine/vectorize/pipeline.ts'
+import { methodLabelKey } from '../settings/VectorizePanel.tsx'
 
 export interface CreateResult {
   file: File
@@ -17,6 +22,8 @@ export interface CreateResult {
 
 interface Props {
   onCreated: (r: CreateResult) => void
+  /** 打開「向量化模型」面板（沒給就不顯示「更改」按鈕） */
+  onOpenVectorize?: () => void
 }
 
 const STAGE_TEXT: Record<Stage, string> = {
@@ -36,7 +43,7 @@ interface Loaded {
 /** 尺寸選單：ratio＝只給寬、依裁切比例算高（預設）；custom＝自訂寬×高；其餘是預設板型 id */
 type SizeMode = 'ratio' | 'custom' | string
 
-export function CreatePanel({ onCreated }: Props) {
+export function CreatePanel({ onCreated, onOpenVectorize }: Props) {
   const [img, setImg] = useState<Loaded | null>(null)
   const [crop, setCrop] = useState<Crop | null>(null)
   const [square, setSquare] = useState(false)
@@ -45,17 +52,26 @@ export function CreatePanel({ onCreated }: Props) {
   const [height, setHeight] = useState(48)
   const [sizeMode, setSizeMode] = useState<SizeMode>('ratio')
   const [svgNote, setSvgNote] = useState('')
+  const [vecNote, setVecNote] = useState<{ text: string; fellBack: boolean } | null>(null)
+  const [vecRun, setVecRun] = useState<{ method: 'tracer' | 'endpoint'; chars: number } | null>(null)
+  const vecAbort = useRef<AbortController | null>(null)
+  const vecSettings = useSettings()
+  const locale = useLocale()
+  const t = makeT(locale)
+  const endpointHost = activeEndpointHost(vecSettings.method, vecSettings.endpoint)
   const [maxColors, setMaxColors] = useState(24)
   const [stage, setStage] = useState<Stage | null>(null)
   const [error, setError] = useState('')
   const job = useRef<GenerateJob | null>(null)
 
   useEffect(() => () => job.current?.cancel(), [])
+  useEffect(() => () => vecAbort.current?.abort(), [])
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url) }, [img])
 
   const pick = async (file: File | undefined) => {
     setError('')
     setSvgNote('')
+    setVecNote(null)
     setImg(null)
     setCrop(null)
     if (!file) return
@@ -69,6 +85,28 @@ export function CreatePanel({ onCreated }: Props) {
         return setError(e instanceof SvgError ? e.message : 'SVG 无法读取')
       }
     } else if (!sniffImage(head.subarray(0, 16))) return setError('只支持 PNG、JPEG、WebP、GIF 或 SVG 图片')
+    else {
+      // 點陣圖：使用者選了向量化方法才轉；沒選就原樣往下走。失敗會退回原圖，只有使用者取消才中止。
+      const chosen = getSettings()
+      if (chosen.method !== 'builtin') {
+        const ctrl = new AbortController()
+        vecAbort.current = ctrl
+        setVecRun({ method: chosen.method, chars: 0 })
+        let outcome: VectorizeOutcome
+        try {
+          outcome = await vectorizeRaster(file, chosen, { signal: ctrl.signal, onEndpointChars: (n) => setVecRun((r) => (r ? { ...r, chars: n } : r)) })
+        } catch {
+          return // 使用者取消
+        } finally {
+          if (vecAbort.current === ctrl) vecAbort.current = null
+          setVecRun(null)
+        }
+        const tt = makeT(getSettings().locale)
+        if (outcome.fellBack) setVecNote({ fellBack: true, text: tt('vec.fallback', { reason: outcome.reason ? tt(outcome.reason.key, outcome.reason.vars) : '' }) })
+        else setVecNote({ fellBack: false, text: tt(outcome.used === 'tracer' ? 'vec.done.tracer' : 'vec.done.endpoint') })
+        file = outcome.file
+      }
+    }
     const url = URL.createObjectURL(file)
     const el = new Image()
     el.src = url
@@ -132,7 +170,7 @@ export function CreatePanel({ onCreated }: Props) {
     }
   }
 
-  const busy = stage !== null
+  const busy = stage !== null || vecRun !== null
   const cm = (n: number) => physicalCm(n, brand.bead_mm).toFixed(1)
   return (
     <form
@@ -146,9 +184,38 @@ export function CreatePanel({ onCreated }: Props) {
         <span>图片</span>
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg" aria-describedby="create-file-hint" disabled={busy} onChange={(e) => void pick(e.target.files?.[0])} />
         <span id="create-file-hint" className="caption">
-          PNG、JPEG、WebP、GIF 或 SVG（矢量图更清晰），不超过 15 MB；只在本浏览器里处理，不上传。
+          PNG、JPEG、WebP、GIF 或 SVG（矢量图更清晰），不超过 15 MB{endpointHost ? '。' : '；只在本浏览器里处理，不上传。'}
         </span>
       </label>
+
+      <div className="vec-summary" data-testid="vec-summary">
+        <span className="caption">{t('vec.summary', { method: t(methodLabelKey[vecSettings.method]) })}</span>
+        {endpointHost ? (
+          <span className="caption" data-testid="vec-privacy-note">
+            {t('vec.privacyNote', { host: endpointHost })}
+          </span>
+        ) : null}
+        {onOpenVectorize ? (
+          <button type="button" className="btn" onClick={onOpenVectorize} disabled={busy}>
+            {t('vec.change')}
+          </button>
+        ) : null}
+      </div>
+      {vecRun ? (
+        <div className="actions">
+          <span className="state" role="status" data-testid="vec-running">
+            {vecRun.method === 'tracer' ? t('vec.run.tracer') : t('vec.run.endpoint', { n: vecRun.chars })}
+          </span>
+          <button type="button" className="btn" onClick={() => vecAbort.current?.abort()} data-testid="vec-cancel">
+            {t('vec.run.cancel')}
+          </button>
+        </div>
+      ) : null}
+      {vecNote ? (
+        <p className={vecNote.fellBack ? 'state' : 'caption'} role="status" data-testid="vec-note" data-fallback={vecNote.fellBack ? 'true' : 'false'}>
+          {vecNote.text}
+        </p>
+      ) : null}
 
       <SvgGuide />
       {svgNote ? (
@@ -249,7 +316,7 @@ export function CreatePanel({ onCreated }: Props) {
         <button type="submit" className="btn btn-primary" disabled={!img || busy || Boolean(gridError)}>
           生成图纸
         </button>
-        {busy ? (
+        {stage !== null ? (
           <>
             <span className="state" role="status">
               {STAGE_TEXT[stage]}…

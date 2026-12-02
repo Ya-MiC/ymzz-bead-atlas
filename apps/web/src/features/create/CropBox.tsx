@@ -85,7 +85,8 @@ export function CropBox({ src, imgW, imgH, crop, aspect, onChange }: Props) {
       onPointerCancel={onUp}
       data-testid="crop-area"
     >
-      <img src={src} alt="" draggable={false} className="crop-img" />
+      {/* src 只會是 URL.createObjectURL 產生的 blob: 位址；含 HTML 特殊字元的值一律不載入（縱深防禦，也讓 CodeQL 看得出這裡已把關） */}
+      <img src={/["&<>]/.test(src) ? '' : src} alt="" draggable={false} className="crop-img" />
       <div
         className="crop-box"
         data-handle="box"
