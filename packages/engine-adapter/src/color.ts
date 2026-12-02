@@ -1,4 +1,4 @@
-// 逐行移植自 scripts/convert.py 的 srgb_to_lab 與 delta_e_2000（同一倉庫、同一 MIT 授權）。
+// 逐行移植自 scripts/convert.py 的 srgb_to_lab 與 delta_e_2000（同一倉庫、同一授權）。
 // 刻意保留 Python 的運算順序與常數，讓 golden 比對可以逐格一致；不要「優化」成別的公式。
 
 export type Rgb = readonly [number, number, number]

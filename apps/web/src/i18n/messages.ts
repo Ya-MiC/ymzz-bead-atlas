@@ -36,7 +36,7 @@ const zhCN = {
   'vec.m.builtin.desc': '上传 SVG 时，先在本机去掉脚本和外部链接，再画成长边 2048 像素的 PNG 去裁切。上传照片、PNG、JPEG 时原样使用，不做向量化。不需要下载任何东西。',
   'vec.m.builtin.where': '本浏览器',
   'vec.m.builtin.network': '不联网',
-  'vec.m.builtin.license': '本项目 MIT',
+  'vec.m.builtin.license': '本项目 AGPL-3.0',
   'vec.m.builtin.size': '0（已包含在网页里）',
   'vec.m.builtin.hardware': '任何设备',
 
@@ -165,7 +165,7 @@ const zhHant: Dict = {
   'vec.m.builtin.desc': '上傳 SVG 時，先在本機移除腳本和外部連結，再畫成長邊 2048 像素的 PNG 去裁切。上傳照片、PNG、JPEG 時原樣使用，不做向量化。不需要下載任何東西。',
   'vec.m.builtin.where': '本瀏覽器',
   'vec.m.builtin.network': '不連網',
-  'vec.m.builtin.license': '本專案 MIT',
+  'vec.m.builtin.license': '本專案 AGPL-3.0',
   'vec.m.builtin.size': '0（已包含在網頁裡）',
   'vec.m.builtin.hardware': '任何裝置',
 
@@ -291,7 +291,7 @@ const en: Dict = {
   'vec.m.builtin.desc': 'An uploaded SVG is first stripped of scripts and external links on your device, then drawn as a PNG with a 2048 px long edge for cropping. Photos, PNG and JPEG are used as they are — no vectorizing. Nothing to download.',
   'vec.m.builtin.where': 'This browser',
   'vec.m.builtin.network': 'Offline',
-  'vec.m.builtin.license': 'This project, MIT',
+  'vec.m.builtin.license': 'This project, AGPL-3.0',
   'vec.m.builtin.size': '0 (already in the page)',
   'vec.m.builtin.hardware': 'Any device',
 

@@ -1,3 +1,15 @@
+# 本專案授權 / Project license
+
+- 自 **0.2.0** 起，本專案（YMZZ Bead Atlas／Beads, Yours）以 **GNU AGPL-3.0-only** 授權，全文見 `LICENSE`；
+  另提供商業授權給不能遵守 AGPL 義務的使用者，見 `COMMERCIAL-LICENSE.md`。用本工具產生的圖紙與成品不受 AGPL 約束。
+- **0.1.x 及之前已發佈的版本**（npm `@ymzz/bead-atlas@0.1.0`、0.2.0 授權變更 commit 之前的 git 歷史、已售出的 SkillPay ZIP）
+  **仍依 MIT 授權**，原文保存在 `LICENSES/MIT.txt`。
+- 版權 Copyright (c) 2026 YanMing Cao (曹晏銘) / 晏銘湛箴。名稱與標誌不隨程式碼授權，見 `TRADEMARKS.md`。
+- 以下第三方資料與元件**維持各自授權**，不因本專案改授權而改變。
+
+From 0.2.0 the project is AGPL-3.0-only (commercial license available, see COMMERCIAL-LICENSE.md). Releases up to 0.1.x
+remain MIT (LICENSES/MIT.txt). Third-party material below keeps its own license.
+
 # 第三方来源与许可
 
 ## 1. 色卡数据

@@ -3,7 +3,7 @@
   "version": "0.1.1",
   "private": true,
   "description": "Beads, Yours local vault: IndexedDB project/asset storage (idb) and .byproj ZIP import/export.",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

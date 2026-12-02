@@ -3,7 +3,7 @@
   "version": "0.1.1",
   "private": true,
   "description": "Beads, Yours engine adapter: TypeScript port of the bead-atlas Python colour matching (sRGB→Lab, CIEDE2000), checked against Python golden fixtures.",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

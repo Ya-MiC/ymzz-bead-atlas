@@ -4,7 +4,7 @@ description: "晏銘湛箴_拼豆圖譜（YMZZ Bead Atlas）。把 JPG、PNG、W
 metadata:
   version: "1.0.0"
   author: "晏銘湛箴 / YanMing Cao"
-  license: MIT
+  license: AGPL-3.0-only
   category: 圖像與圖紙生成
   tags: ["perler-beads", "mard", "hama", "perler", "artkal", "color-matching", "pattern", "material-list"]
 ---

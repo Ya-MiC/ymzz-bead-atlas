@@ -1,8 +1,8 @@
 {
   "name": "@ymzz/bead-atlas",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "YMZZ Bead Atlas DSH GUI plugin: turn an image into a bead pattern inside DeepSeek Harness, using the bundled Python engine.",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "author": "晏銘湛箴 / YanMing Cao",
   "repository": {
     "type": "git",
@@ -69,6 +69,8 @@
     "requirements.txt",
     "LICENSE",
     "NOTICE.md",
+    "LICENSES/MIT.txt",
+    "COMMERCIAL-LICENSE.md",
     "README.md"
   ],
   "scripts": {
