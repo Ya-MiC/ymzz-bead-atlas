@@ -1,0 +1,57 @@
+name: installers
+# 檢查一行安裝腳本：shellcheck、PSScriptAnalyzer，並在乾淨的 GitHub 機器上真的安裝／解除安裝一次
+# （從 npm 安裝目前公開的 @ymzz/bead-atlas，不發佈任何東西）。
+on:
+  pull_request:
+    paths:
+      - "scripts/install/**"
+      - ".github/workflows/installers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck -s sh scripts/install/install.sh scripts/install/test-install-sh.sh
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $r = Invoke-ScriptAnalyzer -Path scripts/install/install.ps1 -Settings scripts/install/PSScriptAnalyzerSettings.psd1
+          $r | Format-Table -AutoSize | Out-String -Width 200
+          if (@($r).Count -gt 0) { throw "PSScriptAnalyzer: $(@($r).Count) finding(s)" }
+
+  sh:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: sh scripts/install/test-install-sh.sh scripts/install/install.sh
+
+  powershell:
+    strategy:
+      matrix:
+        exe: [pwsh, powershell]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: install / verify / wrong pin / uninstall (${{ matrix.exe }})
+        shell: pwsh
+        run: |
+          & ${{ matrix.exe }} -NoProfile -ExecutionPolicy Bypass -File scripts/install/test-install-ps1.ps1 -Installer scripts/install/install.ps1
+          if ($LASTEXITCODE -ne 0) { throw "test failed ($LASTEXITCODE)" }
