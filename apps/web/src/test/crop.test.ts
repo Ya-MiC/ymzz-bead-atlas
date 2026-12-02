@@ -45,3 +45,45 @@ describe('cropped pipeline', () => {
     expect(new Set(r.cells)).toEqual(new Set(['W']))
   })
 })
+
+import { applyAspect, centerAspect, cropFromPointsAspect, resizeCropAspect, scaleCropToPercent } from '../engine/crop.ts'
+describe('aspect-locked crop (board W:H)', () => {
+  const ratio = (c: { width: number; height: number }) => c.width / c.height
+  it('centerAspect: largest centred box with the ratio', () => {
+    expect(centerAspect(1000, 500, 1)).toEqual({ x: 250, y: 0, width: 500, height: 500 })
+    const c = centerAspect(1000, 500, 29 / 29)
+    expect(ratio(c)).toBe(1)
+    const wide = centerAspect(1000, 1000, 2)
+    expect(wide).toEqual({ x: 0, y: 250, width: 1000, height: 500 })
+  })
+  it('dragging keeps the ratio and stays inside the image', () => {
+    for (const [ax, ay, bx, by] of [[10, 10, 400, 100], [900, 900, 100, 500], [50, 50, 60, 700]] as const) {
+      const c = cropFromPointsAspect(ax, ay, bx, by, 2, 1000, 1000)
+      expect(Math.abs(ratio(c) - 2)).toBeLessThan(0.1)
+      expect(c.x).toBeGreaterThanOrEqual(0)
+      expect(c.y).toBeGreaterThanOrEqual(0)
+      expect(c.x + c.width).toBeLessThanOrEqual(1000)
+      expect(c.y + c.height).toBeLessThanOrEqual(1000)
+    }
+  })
+  it('resize keeps the ratio and the box inside the image', () => {
+    const c = resizeCropAspect({ x: 100, y: 100, width: 200, height: 100 }, 5000, 5000, 2, 1000, 600)
+    expect(c.x + c.width).toBeLessThanOrEqual(1000)
+    expect(c.y + c.height).toBeLessThanOrEqual(600)
+    expect(Math.abs(ratio(c) - 2)).toBeLessThan(0.1)
+  })
+  it('applyAspect keeps the centre; scaleCropToPercent zooms about the centre', () => {
+    const a = applyAspect({ x: 100, y: 100, width: 400, height: 200 }, 1, 1000, 1000)
+    expect(a.width).toBe(a.height)
+    expect(Math.abs(a.x + a.width / 2 - 300)).toBeLessThanOrEqual(1)
+    const half = scaleCropToPercent({ x: 0, y: 0, width: 1000, height: 1000 }, 50, 1, 1000, 1000)
+    expect(half).toEqual({ x: 250, y: 250, width: 500, height: 500 })
+  })
+})
+
+describe('applyAspect keeps the largest box when it already was the largest', () => {
+  it('full image → centred max box of the new ratio (no off-by-one)', () => {
+    expect(applyAspect({ x: 0, y: 0, width: 600, height: 600 }, 2, 600, 600)).toEqual({ x: 0, y: 150, width: 600, height: 300 })
+    expect(applyAspect({ x: 0, y: 150, width: 600, height: 300 }, 80 / 54, 600, 600)).toEqual(centerAspect(600, 600, 80 / 54))
+  })
+})

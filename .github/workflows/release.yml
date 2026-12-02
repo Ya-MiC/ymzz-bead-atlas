@@ -1,0 +1,123 @@
+name: release
+# 只在推送 v* 標籤，或手動執行時啟動。沒有人推標籤就不會跑。
+# 預設走 npm「暫存發佈」（npm stage publish）：工作流把套件放進暫存區，
+# 由你本人在 npmjs.com 的 Staged Packages 頁面用 2FA（安全金鑰）按「Approve」才會真的公開。
+# 需要的 npm 端設定見 docs/RELEASING.md。
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "stage＝只暫存，等人在 npmjs.com 批准（建議）；publish＝直接發佈（需要在 npm 端允許）"
+        type: choice
+        options: [stage, publish]
+        default: stage
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # 和 ci.yml 相同的檢查，全部通過才能進到發佈
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          want="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "tag $GITHUB_REF_NAME != package.json $want"; exit 1; fi
+      - run: pnpm install --frozen-lockfile
+      - run: python -m unittest discover -s tests -v
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run build
+      - run: pnpm run pack:check
+      - run: pnpm run typecheck:packages
+      - run: pnpm run test:packages
+      - run: pnpm run typecheck:web
+      - run: pnpm run web:test
+      - run: pnpm run web:build
+      - run: pnpm --filter @ymzz/bead-web exec playwright install --with-deps chromium
+      - run: pnpm run web:e2e
+        env:
+          CI: "true"
+      - name: Pack tarball
+        run: |
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP" && sha256sum ./*.tgz | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-tarball
+          path: |
+            ${{ runner.temp }}/*.tgz
+            ${{ runner.temp }}/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 在 GitHub 的 Settings → Environments 建立 npm-release 並勾「Required reviewers」，
+    # 這裡就會多一道人工核准（不勾也能跑，但建議勾）。
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing（OIDC）必要
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false # 發佈建置不用快取
+      # npm stage publish 需要 npm CLI ≥ 11.15.0；trusted publishing 需要 ≥ 11.5.1
+      - run: npm install -g npm@latest && npm --version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run pack:check
+      - name: Stage (default) or publish
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'stage' }}
+        run: |
+          if [ "$MODE" = "publish" ]; then
+            npm publish --access public
+          else
+            npm stage publish --access public
+          fi
+
+  github-release:
+    # 在 GitHub 上建立 Release 草稿並附上 tarball 與 SHA256SUMS，不自動公開
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-tarball
+          path: dist-release
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist-release/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "$GITHUB_REF_NAME"

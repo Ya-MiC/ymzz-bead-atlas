@@ -46,7 +46,6 @@ function SampleView({ result }: { result: Awaited<ReturnType<typeof generateSamp
         <div className="pattern-scroll">
         <PatternCanvas
           source={source}
-          cell={16}
           label={`示例图纸：${result.width}×${result.height} 格，${result.metrics.usedColors} 种 MARD 色号`}
         />
         </div>

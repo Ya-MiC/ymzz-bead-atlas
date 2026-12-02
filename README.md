@@ -164,12 +164,14 @@ dsh plugin --profile web remove @ymzz/bead-atlas
 
 ## 9. Beads, Yours 網頁版（開發中）
 
-`apps/web` 是免安裝的網頁版：在瀏覽器裡上傳圖片、裁切、選色卡生成圖紙，用畫筆／橡皮／吸管編輯，作品存在本機瀏覽器（IndexedDB），可匯出 PNG、CSV、JSON 和 `.byproj` 專案檔。圖片只在瀏覽器裡處理，不會傳到任何伺服器。**目前沒有公開部署**，要在本機啟動：
+`apps/web` 是免安裝的網頁版：在瀏覽器裡上傳圖片（PNG、JPEG、WebP、GIF、SVG），像裁剪照片一樣框選範圍（框的寬高比鎖定所選板型），選尺寸（常用板型 14／29／52／78／104／256／2048 或自定義 宽×高，最大 2048×2048）、選色卡生成圖紙，用畫筆／橡皮／吸管編輯，作品存在本機瀏覽器（IndexedDB），可匯出 PNG、CSV、JSON 和 `.byproj` 專案檔。滑鼠移到某一顆豆上，那一顆最高、周圍 3×3 浮起、9×9 稍暗、其餘壓暗（色相不變）。圖片只在瀏覽器裡處理，不會傳到任何伺服器。**目前沒有公開部署**（可手動執行 `pages-preview` 工作流部署），要在本機啟動：
 
 ```bash
 pnpm install
 pnpm run web:dev      # 開發伺服器
-pnpm run web:e2e      # Playwright 端到端測試（1440 與 390 寬）
+pnpm run web:e2e      # Playwright 端到端測試（1440 與 390 寬；含 2048×2048 效能預算）
 ```
 
-格式說明見 [`docs/EXPORT_FORMATS.md`](docs/EXPORT_FORMATS.md) 和 [`docs/LOCAL_VAULT.md`](docs/LOCAL_VAULT.md)。
+格式與規格：[`docs/EXPORT_FORMATS.md`](docs/EXPORT_FORMATS.md)、[`docs/LOCAL_VAULT.md`](docs/LOCAL_VAULT.md)、[`docs/BEAD_SIZES.md`](docs/BEAD_SIZES.md)（尺寸與底板）、[`docs/SVG_INPUT.md`](docs/SVG_INPUT.md)（SVG 與百度 Unlimited-SVG 查證）、[`docs/HOVER_SPEC.md`](docs/HOVER_SPEC.md)（懸停規格與驗收）、[`docs/RELEASING.md`](docs/RELEASING.md)（發佈流程）。
+
+![懸停效果：中心最高、3×3 浮起、9×9 稍暗、其餘壓暗](docs/screenshots/hover/hover-48x48.png)

@@ -78,6 +78,11 @@ export const PNG_LAYOUT = {
   titleHeight: 40,
 }
 
+/** 大圖（> 400 格）縮小每格像素，避免超過瀏覽器畫布上限（單邊 ≤ 8000 px）。 */
+export function pngCellFor(width: number, height: number): number {
+  return Math.max(1, Math.min(PNG_LAYOUT.cell, Math.floor(8000 / Math.max(width, height, 1))))
+}
+
 export function pngOrigin(): { x: number; y: number } {
   const L = PNG_LAYOUT
   return { x: L.margin + L.ruler, y: L.margin + L.titleHeight + L.ruler }
@@ -93,7 +98,7 @@ export interface PngTheme extends Theme {
 
 /** 在 canvas 上畫完整圖紙：標題、座標尺、豆（與畫面同一個繪製函式）、每 10 格粗線、材料表。 */
 export function drawPatternPng(ctx: CanvasRenderingContext2D, p: PatternSnapshot, theme: PngTheme): { width: number; height: number } {
-  const L = PNG_LAYOUT
+  const L = { ...PNG_LAYOUT, cell: pngCellFor(p.width, p.height) }
   const o = pngOrigin()
   const gridW = p.width * L.cell
   const gridH = p.height * L.cell
@@ -121,9 +126,10 @@ export function drawPatternPng(ctx: CanvasRenderingContext2D, p: PatternSnapshot
   // 座標尺：每 5 格標一次
   ctx.font = `12px ${theme.font}`
   ctx.textAlign = 'center'
-  for (let c = 0; c < p.width; c++) if ((c + 1) % 5 === 0 || c === 0) ctx.fillText(String(c + 1), o.x + c * L.cell + L.cell / 2, o.y - L.ruler / 2)
+  const labelStep = L.cell >= 12 ? 5 : Math.ceil(48 / L.cell / 5) * 5
+  for (let c = 0; c < p.width; c++) if ((c + 1) % labelStep === 0 || c === 0) ctx.fillText(String(c + 1), o.x + c * L.cell + L.cell / 2, o.y - L.ruler / 2)
   ctx.textAlign = 'right'
-  for (let r = 0; r < p.height; r++) if ((r + 1) % 5 === 0 || r === 0) ctx.fillText(String(r + 1), o.x - 6, o.y + r * L.cell + L.cell / 2)
+  for (let r = 0; r < p.height; r++) if ((r + 1) % labelStep === 0 || r === 0) ctx.fillText(String(r + 1), o.x - 6, o.y + r * L.cell + L.cell / 2)
   ctx.textAlign = 'left'
 
   ctx.save()

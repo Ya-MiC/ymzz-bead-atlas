@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { PatternCanvas, type CellPointerEvent } from '../../editor/PatternCanvas.tsx'
-import { fitCell } from '../../editor/geometry.ts'
+import { PatternCanvas, type CellPointerEvent, type ViewApi, type ViewInfo } from '../../editor/PatternCanvas.tsx'
 import type { HistoryState, PatternEditor, Tool } from '../../editor/editor.ts'
 
 export interface PaletteEntry {
@@ -32,7 +31,10 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
   const [cursor, setCursor] = useState(-1)
   const [message, setMessage] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const [cell, setCell] = useState(12)
+  const viewApi = useRef<ViewApi>(null)
+  const readoutRef = useRef<HTMLSpanElement>(null)
+  const [view, setView] = useState<ViewInfo>({ cell: 0, overview: false, fit: true })
+  const [panMode, setPanMode] = useState(false)
   const toolRef = useRef(tool)
   const colorRef = useRef(color)
   toolRef.current = tool
@@ -51,17 +53,21 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
     [editor, onRevision],
   )
 
-  // 依容器寬度決定格子大小
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    const update = () => setCell(fitCell(el.clientWidth - 24, editor.width))
-    update()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [editor])
+  // 滑鼠所在格的唯讀提示：直接寫 DOM，不經 React state（懸停每移動一格就會變）
+  const onHover = useCallback(
+    (index: number) => {
+      const el = readoutRef.current
+      if (!el) return
+      if (index < 0) {
+        el.textContent = ''
+        return
+      }
+      const code = editor.pick(index)
+      const hex = code ? byCode.get(code)?.hex : null
+      el.textContent = `第 ${Math.floor(index / editor.width) + 1} 行第 ${(index % editor.width) + 1} 列：${code ? `${code} ${hex ?? ''}` : '空'}`
+    },
+    [editor, byCode],
+  )
 
   const applyAt = useCallback(
     (index: number, phase: CellPointerEvent['phase']) => {
@@ -163,12 +169,29 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
             重做
           </button>
         </div>
+        <div className="seg" role="group" aria-label="视图">
+          <button type="button" className="btn" onClick={() => viewApi.current?.zoomOut()} aria-label="缩小" title="缩小（Ctrl＋滚轮）">
+            −
+          </button>
+          <button type="button" className="btn" onClick={() => viewApi.current?.zoomIn()} aria-label="放大" title="放大（Ctrl＋滚轮）">
+            ＋
+          </button>
+          <button type="button" className="btn" disabled={view.fit} onClick={() => viewApi.current?.fit()} title="适合窗口">
+            适合
+          </button>
+          <button type="button" className="btn" onClick={() => viewApi.current?.actual()} title="每颗约 24 像素">
+            看清每颗
+          </button>
+          <button type="button" className="btn" aria-pressed={panMode} onClick={() => setPanMode((v) => !v)} title="抓手：左键拖动平移（也可按住空格、鼠标中键或右键拖动；触屏用双指）">
+            抓手
+          </button>
+        </div>
         {actions ? <div className="toolbar-actions">{actions}</div> : null}
       </div>
 
       <div className="editor-body">
         <div ref={scrollRef} className="pattern-scroll" tabIndex={0} onKeyDown={onCanvasKey} aria-label="图纸画布：方向键移动，回车使用当前工具" aria-describedby="canvas-cursor">
-          <PatternCanvas source={editor} cell={cell} label={`图纸 ${editor.width}×${editor.height} 格，${brandLabel}`} onCell={onCell} cursor={cursor} />
+          <PatternCanvas source={editor} label={`图纸 ${editor.width}×${editor.height} 格，${brandLabel}`} onCell={onCell} cursor={cursor} panMode={panMode} apiRef={viewApi} onView={setView} onHover={onHover} />
         </div>
         <aside className="materials" aria-labelledby="materials-title">
           <h3 id="materials-title">材料表</h3>
@@ -189,6 +212,10 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
           </ul>
         </aside>
       </div>
+      <p className="caption hover-readout" aria-hidden="true" data-testid="hover-readout">
+        <span ref={readoutRef} />
+        {view.cell > 0 ? <span className="num view-zoom" data-testid="view-zoom"> 每颗 {view.cell >= 10 ? Math.round(view.cell) : view.cell.toFixed(1)} px{view.overview ? '（缩略显示，放大后看到每一颗）' : ''}</span> : null}
+      </p>
       <p id="canvas-cursor" className="caption" role="status" aria-live="polite">
         {message || cursorLabel || (history.undoLabel ? `上一步：${history.undoLabel}` : '在图纸上按下并拖动来画；Ctrl+Z 撤销。')}
       </p>

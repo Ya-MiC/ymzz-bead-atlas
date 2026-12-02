@@ -15,7 +15,14 @@
     "dsh-plugin",
     "deepseek-harness",
     "perler-beads",
-    "bead-pattern"
+    "fuse-beads",
+    "hama-beads",
+    "artkal",
+    "mard",
+    "bead-pattern",
+    "pixel-art",
+    "ciede2000",
+    "拼豆"
   ],
   "publishConfig": {
     "access": "public"
@@ -31,7 +38,8 @@
     "./locale/*.json": "./locale/*.json"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0"
+    "dsh": ">=0.2.2-rc.5 <0.3.0",
+    "node": ">=24.9.0"
   },
   "dsh": {
     "bundle": {
@@ -74,7 +82,8 @@
     "web:build": "pnpm --filter @ymzz/bead-web build",
     "web:test": "pnpm --filter @ymzz/bead-web test",
     "typecheck:web": "pnpm --filter @ymzz/bead-web typecheck",
-    "web:e2e": "pnpm --filter @ymzz/bead-web e2e"
+    "web:e2e": "pnpm --filter @ymzz/bead-web e2e",
+    "pack:check": "node scripts/check-pack.mjs"
   },
   "dependencies": {
     "@deepseek-ai/dsh-home-paths": "0.2.2-rc.5"

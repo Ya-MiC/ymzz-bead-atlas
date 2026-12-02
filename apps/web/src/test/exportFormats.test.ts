@@ -61,3 +61,13 @@ describe('PNG layout', () => {
     expect(calls.filter((c) => c.startsWith('arc')).length).toBeGreaterThanOrEqual(4 * 2)
   })
 })
+
+import { pngCellFor } from '../features/export/formats.ts'
+describe('PNG cell size for big grids', () => {
+  it('keeps 20 px up to 400 cells and shrinks so the canvas stays under 8000 px', () => {
+    expect(pngCellFor(32, 23)).toBe(20)
+    expect(pngCellFor(400, 400)).toBe(20)
+    expect(pngCellFor(2048, 2048)).toBe(3)
+    expect(pngCellFor(2048, 2048) * 2048).toBeLessThan(8000)
+  })
+})

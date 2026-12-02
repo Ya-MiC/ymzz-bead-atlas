@@ -1,4 +1,4 @@
-import { gridSize, hexToRgb, matchImage, resizeLanczosRgba, rgbToHex, type EngineColor } from '@ymzz/bead-engine-adapter'
+import { GRID_LARGE_MAX, GRID_PARITY_MAX, gridSize, hexToRgb, matchImage, matchImageLarge, resizeLanczosRgba, rgbToHex, type EngineColor } from '@ymzz/bead-engine-adapter'
 
 export interface GenerateSettings {
   brandId: string
@@ -34,12 +34,14 @@ export function runPipeline(
   onStage: (stage: Stage) => void = () => {},
   signal?: AbortSignal,
 ): PipelineResult {
-  const size = gridSize(source.width, source.height, settings.width, settings.height)
+  const size = gridSize(source.width, source.height, settings.width, settings.height, GRID_LARGE_MAX)
   onStage('resizing')
   const resized = resizeLanczosRgba(source, size.width, size.height)
   signal?.throwIfAborted()
   onStage('matching')
-  const result = matchImage(resized, palette, {
+  // ≤ 300×300：與 Python 逐格對照過的路徑；更大的圖用不建立逐像素陣列的大圖路徑
+  const match = size.width > GRID_PARITY_MAX || size.height > GRID_PARITY_MAX ? matchImageLarge : matchImage
+  const result = match(resized, palette, {
     maxColors: settings.maxColors,
     background: hexToRgb(settings.background),
     ...(signal ? { signal } : {}),

@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   LocalTsAdapter,
+  matchImage,
+  matchImageLarge,
   applyOverrides,
   deltaE2000,
   hexToRgb,
@@ -12,7 +14,7 @@ import {
   srgbToLab,
 } from '../src/index.ts'
 import { diffGolden, listGoldens, loadPalettes } from '../src/golden.ts'
-import { gridSize, premultiply, resizeLanczosRgba, unpremultiply } from '../src/resize.ts'
+import { GRID_LARGE_MAX, gridSize, premultiply, resizeLanczosRgba, unpremultiply } from '../src/resize.ts'
 import { inflateSync } from 'node:zlib'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -156,4 +158,50 @@ describe('LANCZOS resize matches Pillow byte for byte', () => {
     expect(gridSize(220, 160, 0, 40)).toEqual({ width: 55, height: 40 })
     expect(() => gridSize(10, 10, 301)).toThrow()
   })
+})
+
+describe('large grids (> 300, web only)', () => {
+  const palette = parsePaletteCsv(readFileSync(root + 'scripts/data/mard.csv', 'utf8'))
+  const random = (w: number, h: number, seed: number) => {
+    let s = seed
+    const next = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32)
+    const data = new Uint8Array(w * h * 4)
+    for (let i = 0; i < w * h; i++) {
+      // 混入大量重複顏色、半透明與全透明
+      const band = Math.floor(next() * 40)
+      data[i * 4] = (band * 37) & 255
+      data[i * 4 + 1] = (band * 91) & 255
+      data[i * 4 + 2] = (band * 13) & 255
+      const a = next()
+      data[i * 4 + 3] = a < 0.1 ? 0 : a < 0.2 ? 100 + Math.floor(next() * 150) : 255
+    }
+    return { width: w, height: h, data }
+  }
+  it.each([0, 6, 24])('matchImageLarge equals matchImage (maxColors=%i)', (maxColors) => {
+    const img = random(96, 80, 7 + maxColors)
+    const a = matchImage(img, palette, { maxColors, background: [255, 255, 255] })
+    const b = matchImageLarge(img, palette, { maxColors, background: [255, 255, 255] })
+    expect(b.cells).toEqual(a.cells)
+    expect(b.materials).toEqual(a.materials)
+    expect(b.metrics).toEqual(a.metrics)
+  })
+  it('gridSize keeps the Python limit of 300 by default and allows 2048 when asked', () => {
+    expect(() => gridSize(100, 100, 301)).toThrow(/300/)
+    expect(gridSize(100, 100, 2048, 2048, GRID_LARGE_MAX)).toEqual({ width: 2048, height: 2048 })
+    expect(() => gridSize(100, 100, 2049, 0, GRID_LARGE_MAX)).toThrow(/2048/)
+  })
+  it('handles a full 2048×2048 image', () => {
+    const w = 2048
+    const data = new Uint8Array(w * w * 4)
+    for (let i = 0; i < w * w; i++) {
+      data[i * 4] = i % 251
+      data[i * 4 + 1] = (i >> 8) % 241
+      data[i * 4 + 2] = 128
+      data[i * 4 + 3] = 255
+    }
+    const r = matchImageLarge({ width: w, height: w, data }, palette, { maxColors: 24, background: [255, 255, 255] })
+    expect(r.cells).toHaveLength(w * w)
+    expect(r.metrics.totalBeads).toBe(w * w)
+    expect(r.metrics.usedColors).toBeLessThanOrEqual(24)
+  }, 60_000)
 })

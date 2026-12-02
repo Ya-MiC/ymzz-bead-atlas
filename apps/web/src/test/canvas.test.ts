@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cellAt, cellRect, cellsOnLine, fitCell } from '../editor/geometry.ts'
-import { drawAll, drawDirty, drawHover, type Ctx2D } from '../editor/render.ts'
+import { drawAll, drawDirty, type Ctx2D } from '../editor/render.ts'
 
 class CountingCtx implements Ctx2D {
   fillStyle: string | CanvasGradient | CanvasPattern = ''
@@ -62,12 +62,5 @@ describe('200×200 rendering', () => {
     drawAll(ctx, ['A', null], () => '#123456', { width: 2, height: 1, cell: 12 }, theme)
     expect(ctx.calls.arc).toBe(2)
     expect(ctx.calls.fillRect).toBe(1)
-  })
-  it('hover only clears the previous hover cell', () => {
-    const ctx = new CountingCtx()
-    const shown = drawHover(ctx, 5, 6, { width: 10, height: 10, cell: 10 }, theme)
-    expect(shown).toBe(6)
-    expect(ctx.cleared).toEqual([[49, -1, 12, 12]])
-    expect(ctx.calls.strokeRect).toBe(1)
   })
 })
