@@ -208,14 +208,16 @@ function Install-BeadAtlas {
         $found = Get-Command $c -ErrorAction SilentlyContinue
         if ($found) { $py = $found.Source; break }
     }
-    $check = 'import sys,PIL;v=tuple(int(x) for x in PIL.__version__.split(".")[:2]);sys.exit(0 if sys.version_info>=(3,10) and v>=(12,1) else 1)'
+    # Single quotes inside the Python: Windows PowerShell 5.1 strips embedded " when calling a native exe.
+    $check = "import sys,PIL;v=tuple(int(x) for x in PIL.__version__.split('.')[:2]);sys.exit(0 if sys.version_info>=(3,10) and v>=(12,1) else 1)"
     if (-not $py) {
         Write-Host 'WARNING: Python 3.10+ not found. Install it from https://www.python.org/ (tick "Add python.exe to PATH"), then:' -ForegroundColor Yellow
         Write-Host '  python -m pip install --user "Pillow>=12.1"'
     } else {
-        & $py -c $check 2>$null | Out-Null
+        # 5.1 also turns native stderr into a terminating error under $ErrorActionPreference = Stop.
+        Invoke-Native { & $py -c $check 2>$null | Out-Null }
         if ($LASTEXITCODE -eq 0) {
-            Write-Host "$((& $py --version 2>&1) -join ' ') with Pillow: OK"
+            Write-Host "$((Invoke-Native { & $py --version 2>&1 }) -join ' ') with Pillow: OK"
         } else {
             Write-Host "WARNING: $py needs Python >= 3.10 and Pillow >= 12.1. Fix with:" -ForegroundColor Yellow
             Write-Host "  `"$py`" -m pip install --user `"Pillow>=12.1`""

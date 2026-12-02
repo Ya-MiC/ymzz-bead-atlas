@@ -62,12 +62,29 @@ jobs:
           $app = Join-Path $env:LOCALAPPDATA 'Programs\BeadAtlas'
           & "$app\node\node.exe" "$app\app\dsh-runtime\node_modules\@deepseek-ai\dsh\lib\bin.js" --version
           & "$app\python\python.exe" -c "import sys, PIL; print(sys.version, 'Pillow', PIL.__version__)"
-          $log = "$env:RUNNER_TEMP\web.log"
-          $p = Start-Process cmd.exe -ArgumentList '/c', "`"$app\Bead Atlas.cmd`" --no-open --port 3196 > `"$log`" 2>&1" -PassThru -WindowStyle Hidden
+          # Start-Process cannot run a .cmd with redirects (UseShellExecute=false). Call cmd.exe,
+          # pass the launcher as its own argument (Start-Process quotes the space in the path),
+          # and let PowerShell redirect output — no cmd-style > inside /c, which 5.1/cmd strip.
+          $launcher = Join-Path $app 'Bead Atlas.cmd'
+          if (-not (Test-Path -LiteralPath $launcher)) { throw "launcher missing: $launcher" }
+          $log = Join-Path $env:RUNNER_TEMP 'web.log'
+          $err = Join-Path $env:RUNNER_TEMP 'web.err.log'
+          $p = Start-Process -FilePath cmd.exe -ArgumentList @('/c', $launcher, '--no-open', '--port', '3196') -WorkingDirectory $app -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden
+          if (-not $p) { throw 'failed to start Bead Atlas.cmd' }
           $ok = $false
-          for ($i = 0; $i -lt 180; $i++) { Start-Sleep 1; if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'http://127.0.0.1:3196' -Quiet)) { $ok = $true; break } }
-          (Get-Content $log -Tail 20) -replace 'token=[A-Za-z0-9._-]+', 'token=<redacted>'
-          if (-not $ok) { throw 'dsh web did not start' }
+          for ($i = 0; $i -lt 180; $i++) {
+            Start-Sleep 1
+            $hit = $false
+            foreach ($f in @($log, $err)) {
+              if ((Test-Path -LiteralPath $f) -and (Select-String -LiteralPath $f -Pattern 'http://127.0.0.1:3196' -Quiet -ErrorAction SilentlyContinue)) { $hit = $true }
+            }
+            if ($hit) { $ok = $true; break }
+          }
+          foreach ($f in @($log, $err)) {
+            if (Test-Path -LiteralPath $f) { (Get-Content -LiteralPath $f -Tail 20) -replace 'token=[A-Za-z0-9._-]+', 'token=<redacted>' }
+            else { Write-Output "(no $($f))" }
+          }
+          if (-not $ok) { throw "dsh web did not start (exit $($p.ExitCode))" }
           $profileJson = Get-Content -Raw "$env:LOCALAPPDATA\BeadAtlas\dsh-home\profiles\web\package.json"
           if ($profileJson -notmatch '@ymzz/bead-atlas') { throw 'plugin not registered in the DSH profile' }
           $env:DSH_HOME = "$env:LOCALAPPDATA\BeadAtlas\dsh-home"
