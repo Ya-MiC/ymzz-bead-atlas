@@ -1,4 +1,30 @@
-# YMZZ Bead Atlas · 晏銘湛箴_拼豆圖譜
+# Beads, Yours · 晏銘湛箴_拼豆圖譜
+
+**把照片變成能照著拼的拼豆圖紙。** 免費、不用註冊，照片只在你的瀏覽器裡處理。
+
+**線上試用：<https://ya-mic.github.io/ymzz-bead-atlas/>**（尚未開啟；本人在 GitHub 開啟 Pages 並手動跑一次 `pages-preview` 後才會有效，步驟見 [`docs/PRODUCT_LAUNCH.md`](docs/PRODUCT_LAUNCH.md)）
+
+![從選照片到列印圖紙](docs/screenshots/product/flow.gif)
+
+**三步用法**
+
+1. 點「上傳照片」（或「試試範例」），照片、截圖、插畫都可以。
+2. 框出想拼的部分，選底板尺寸和豆子品牌（預設 MARD 52×52 格，約 13.5×13.5 厘米）。
+3. 點「生成圖紙」→「列印圖紙（PDF）」：每塊底板一頁、格子裡印色號、附色號圖例與用量；「複製購物清單」可直接貼到購物軟體。
+
+| 桌面 1440 | 手機 390 |
+|---|---|
+| ![首頁](docs/screenshots/product/after-desktop-1-home.png) | ![手機首頁](docs/screenshots/product/after-mobile-1-home.png) |
+| ![圖紙與匯出](docs/screenshots/product/after-desktop-4-export.png) | ![手機編輯](docs/screenshots/product/after-mobile-3-editor.png) |
+
+- 介面：简体中文（預設）／繁體中文／English，右上角切換，記在本機。
+- 作品存在你自己的瀏覽器（IndexedDB），可以重新打開、匯出 `.byproj` 帶到別台裝置。
+- 想要手工精修：頁面上「定製服務」有參考價與聯絡方式（目前是 GitHub 留言，正式聯絡方式待公佈）。
+- 自己架站：`pnpm install && pnpm run web:build`，把 `apps/web/dist` 放到任何靜態主機（Cloudflare Pages 設定見 `docs/PRODUCT_LAUNCH.md`）。
+
+---
+
+## 給 Agent／開發者：Skill 與 Python 引擎
 
 把一張圖片轉成能逐格製作、能逐格核色、能直接備料的拼豆圖紙。Claude Skill 格式，可安裝到 Codex、Claude Code、WorkBuddy、Cursor 等支援 Agent Skills 的環境。
 
