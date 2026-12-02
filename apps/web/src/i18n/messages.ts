@@ -2,7 +2,10 @@
  * 向量化模型面板的三語字串（zh-CN 為基準；鍵集合由測試保證三語一致）。
  * 事實來源與查證日期見 docs/SVG_MODELS.md、docs/SVG_INPUT.md（2026-12-02）。
  */
+import { appEn, appZhCN, appZhHant } from './app.ts'
+
 const zhCN = {
+  ...appZhCN,
   'vec.open': '向量化模型',
   'vec.close': '收起',
   'vec.title': '向量化模型（可选）',
@@ -131,6 +134,7 @@ export type MessageKey = keyof typeof zhCN
 type Dict = Record<MessageKey, string>
 
 const zhHant: Dict = {
+  ...appZhHant,
   'vec.open': '向量化模型',
   'vec.close': '收起',
   'vec.title': '向量化模型（選用）',
@@ -256,6 +260,7 @@ const zhHant: Dict = {
 }
 
 const en: Dict = {
+  ...appEn,
   'vec.open': 'Vectorize models',
   'vec.close': 'Close',
   'vec.title': 'Vectorize models (optional)',

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { exportByproj, VaultError } from '@ymzz/bead-local-vault'
 import { ImportButton } from '../features/library/ImportButton.tsx'
 import { downloadBlob, safeFilename } from '../features/project/download.ts'
 import { ExportPanel, type ExportRequest } from '../features/export/ExportPanel.tsx'
+import { EditorNext } from './EditorNext.tsx'
 import { buildCsv, buildJson, renderPng, type PatternSnapshot } from '../features/export/formats.ts'
 import { paletteIdFor } from '../features/project/session.ts'
-import { SamplePattern } from '../features/sample/SamplePattern.tsx'
 import { CreatePanel, type CreateResult } from '../features/create/CreatePanel.tsx'
 import { EditorView } from '../features/editor/EditorView.tsx'
 import { Library } from '../features/library/Library.tsx'
@@ -13,15 +13,15 @@ import { getVault } from '../features/library/vaultClient.ts'
 import { fromProject, newSession, toProject, type Session } from '../features/project/session.ts'
 import { brandById } from '../engine/palettes.ts'
 import { VectorizePanel } from '../features/settings/VectorizePanel.tsx'
-import { makeT, useLocale } from '../i18n/index.ts'
+import { htmlLang, LOCALES, LOCALE_NAMES, isLocale, makeT, useLocale } from '../i18n/index.ts'
+import { updateSettings } from '../engine/vectorize/store.ts'
+import { renderPrintPdf } from '../features/print/render.ts'
+import { shoppingListText } from '../features/print/sheets.ts'
+import { MINI_BOARDS, type ExportFormat } from '../features/export/ExportPanel.tsx'
+import { ServiceSection } from './ServiceSection.tsx'
+import { Hero } from './Hero.tsx'
 import { useSettings } from '../engine/vectorize/store.ts'
 import { activeEndpointHost } from '../engine/vectorize/endpoint.ts'
-
-const upcoming = [
-  { title: '多品牌材料', body: '一件作品分成几个部件，每个部件选自己的品牌和珠径。' },
-  { title: '导出图纸', body: '导出 PNG 图纸、CSV 材料表，打印出来照着拼。' },
-  { title: '熨烫效果', body: '按熨烫程度预览成品的样子，提前知道颜色和孔洞会怎么变。' },
-]
 
 type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: string } | { kind: 'error'; message: string }
 
@@ -48,8 +48,11 @@ export function App() {
   const [exportError, setExportError] = useState('')
   const [exportOpen, setExportOpen] = useState(false)
   const [vecOpen, setVecOpen] = useState(false)
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('pdf')
+  const [exportKey, setExportKey] = useState(0)
+  const [sampleRequest, setSampleRequest] = useState(0)
   const locale = useLocale()
-  const t = makeT(locale)
+  const t = useMemo(() => makeT(locale), [locale])
   const vecSettings = useSettings()
   const endpointHost = activeEndpointHost(vecSettings.method, vecSettings.endpoint)
   const pendingSource = useRef<Blob | null>(null)
@@ -82,14 +85,14 @@ export function App() {
   )
 
   const onRevision = useCallback((rev: number) => setRevDirty(rev !== savedRevision.current || pendingSource.current !== null), [])
-  const dirty = session !== null && (revDirty || (title.trim() || '未命名作品') !== session.title)
+  const dirty = session !== null && (revDirty || (title.trim() || t('editor.untitled')) !== session.title)
 
   const doSave = useCallback(async () => {
     if (!session) return
     setSave({ kind: 'saving' })
     try {
       const vault = await getVault()
-      const nextTitle = title.trim() || '未命名作品'
+      const nextTitle = title.trim() || t('editor.untitled')
       if (pendingSource.current && !session.sourceAssetId) {
         session.sourceAssetId = await vault.putAsset(session.projectId, pendingSource.current)
         pendingSource.current = null
@@ -106,29 +109,55 @@ export function App() {
     } catch (e) {
       setSave({ kind: 'error', message: e instanceof VaultError || e instanceof Error ? e.message : String(e) })
     }
-  }, [session, title])
+  }, [session, title, t])
+
+  const snapshot = useCallback((): PatternSnapshot | null => {
+    if (!session) return null
+    const brand = brandById(session.brandId)
+    return {
+      title: title.trim() || t('editor.untitled'),
+      brand: { id: brand.id, name: brand.name, beadDiameterMm: brand.bead_mm },
+      paletteId: paletteIdFor(brand.id),
+      width: session.editor.width,
+      height: session.editor.height,
+      cells: session.editor.getCells(),
+      materials: session.editor.counts(),
+      palette: new Map(session.palette.map((p) => [p.code, p])),
+    }
+  }, [session, title, t])
+
+  const listText = useCallback(() => {
+    const snap = snapshot()
+    if (!snap) return ''
+    return shoppingListText({
+      title: snap.title,
+      brand: snap.brand.name,
+      width: snap.width,
+      height: snap.height,
+      materials: snap.materials,
+      names: new Map([...snap.palette].map(([k, v]) => [k, v.name])),
+      labels: { header: t('list.header'), line: t('list.line'), total: t('list.total'), note: t('list.note') },
+    })
+  }, [snapshot, t])
 
   const doExport = useCallback(
     async (req: ExportRequest) => {
       if (!session) return
       setExportError('')
       try {
-        const nextTitle = title.trim() || '未命名作品'
+        const nextTitle = title.trim() || t('editor.untitled')
         if (req.format !== 'byproj') {
-          const brand = brandById(session.brandId)
-          const snap: PatternSnapshot = {
-            title: nextTitle,
-            brand: { id: brand.id, name: brand.name, beadDiameterMm: brand.bead_mm },
-            paletteId: paletteIdFor(brand.id),
-            width: session.editor.width,
-            height: session.editor.height,
-            cells: session.editor.getCells(),
-            materials: session.editor.counts(),
-            palette: new Map(session.palette.map((p) => [p.code, p])),
-          }
-          if (req.format === 'csv') downloadBlob(new Blob([buildCsv(snap)], { type: 'text/csv;charset=utf-8' }), safeFilename(nextTitle, 'csv'))
+          const snap = snapshot()!
+          const font = getComputedStyle(document.body).fontFamily
+          if (req.format === 'pdf') {
+            const board = req.board ?? 29
+            const beadMm = MINI_BOARDS.includes(board) ? 2.6 : snap.brand.beadDiameterMm
+            const pdf = await renderPrintPdf(snap, { board, font, beadMm, t: (k, v) => t(k as Parameters<typeof t>[0], v) })
+            downloadBlob(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), safeFilename(nextTitle, 'pdf'))
+          } else if (req.format === 'list') downloadBlob(new Blob(['\ufeff' + listText()], { type: 'text/plain;charset=utf-8' }), safeFilename(nextTitle, 'txt'))
+          else if (req.format === 'csv') downloadBlob(new Blob([buildCsv(snap)], { type: 'text/csv;charset=utf-8' }), safeFilename(nextTitle, 'csv'))
           else if (req.format === 'json') downloadBlob(new Blob([JSON.stringify(buildJson(snap), null, 2) + '\n'], { type: 'application/json' }), safeFilename(nextTitle, 'json'))
-          else downloadBlob(await renderPng(snap, getComputedStyle(document.body).fontFamily), safeFilename(nextTitle, 'png'))
+          else downloadBlob(await renderPng(snap, font), safeFilename(nextTitle, 'png'))
           return
         }
         const assets: Array<{ id: string; type: string; data: Uint8Array }> = []
@@ -150,7 +179,7 @@ export function App() {
         setExportError(e instanceof Error ? e.message : String(e))
       }
     },
-    [session, title],
+    [session, title, t, snapshot, listText],
   )
 
   // Ctrl/⌘+S 保存；有未保存改動時離開頁面先提醒
@@ -173,37 +202,89 @@ export function App() {
     }
   }, [session, dirty, doSave])
 
+  // 語言：整頁 lang 與標題跟著切換
+  useEffect(() => {
+    document.documentElement.lang = htmlLang(locale)
+    document.title = `${t('app.name')} — ${t('hero.title')}`
+  }, [locale, t])
+
   const close = () => {
-    if (dirty && !window.confirm('还有没保存的修改，确定离开吗？')) return
+    if (dirty && !window.confirm(t('editor.leave'))) return
     setSession(null)
   }
 
+  const openExport = (f: ExportFormat) => {
+    setExportFormat(f)
+    setExportOpen(true)
+    setExportKey((k) => k + 1)
+  }
+
+  const startUpload = () => {
+    setSession(null)
+    requestAnimationFrame(() => {
+      document.getElementById('create')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      document.getElementById('photo-input')?.click()
+    })
+  }
+  const startSample = () => {
+    setSampleRequest((n) => n + 1)
+    requestAnimationFrame(() => document.getElementById('create')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+  }
+
   const saveText =
-    save.kind === 'saving' ? '正在保存…' : save.kind === 'saved' && !dirty ? `已保存 ${save.at}` : dirty ? '有未保存的修改' : session?.savedUpdatedAt ? '已保存' : ''
+    save.kind === 'saving' ? t('editor.saving') : save.kind === 'saved' && !dirty ? t('editor.saved', { at: save.at }) : dirty ? t('editor.dirty') : session?.savedUpdatedAt ? t('editor.savedPlain') : ''
 
   return (
     <div className="page">
+      <a className="skip-link" href="#main">
+        {t('nav.skip')}
+      </a>
       <header className="site-header">
-        <a className="brand" href="./">
-          Beads, Yours
+        <a className="brand" href="./" aria-label={t('app.name')}>
+          <img src="./favicon.svg" alt="" width="28" height="28" />
+          <span>{t('app.name')}</span>
         </a>
-        <span className="header-actions">
+        <nav className="header-actions" aria-label={t('app.name')}>
           {session ? null : (
-            <button type="button" className="btn" aria-expanded={vecOpen} aria-controls="vectorize" onClick={() => setVecOpen((o) => !o)} data-testid="vec-open">
-              {t('vec.open')}
-            </button>
+            <>
+              <a className="nav-link" href="#create">
+                {t('nav.create')}
+              </a>
+              <a className="nav-link" href="#library">
+                {t('nav.library')}
+              </a>
+            </>
           )}
-          <span className="chip">0.1.1 开发版</span>
-        </span>
+          <a className="nav-link" href="#service">
+            {t('nav.service')}
+          </a>
+          <label className="lang-switch">
+            <span className="visually-hidden">{t('nav.lang')}</span>
+            <select
+              value={locale}
+              data-testid="app-lang"
+              aria-label={t('nav.lang')}
+              onChange={(e) => {
+                if (isLocale(e.target.value)) updateSettings((s) => ({ ...s, locale: e.target.value as typeof s.locale }))
+              }}
+            >
+              {LOCALES.map((l) => (
+                <option key={l} value={l} lang={htmlLang(l)}>
+                  {LOCALE_NAMES[l]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </nav>
       </header>
 
       <main id="main">
         {session ? (
-          <section className="panel" aria-label="编辑作品">
+          <section className="panel" aria-label={t('editor.section')}>
             <div className="panel-head">
               <input
                 className="title-input"
-                aria-label="作品名称"
+                aria-label={t('editor.title')}
                 maxLength={80}
                 value={title}
                 onChange={(e) => {
@@ -211,9 +292,10 @@ export function App() {
                 }}
               />
               <button type="button" className="btn" onClick={close}>
-                返回
+                {t('editor.back')}
               </button>
             </div>
+            <EditorNext onPrint={() => openExport('pdf')} getList={listText} />
             <EditorView
               editor={session.editor}
               palette={session.palette}
@@ -224,41 +306,48 @@ export function App() {
                   <span className="caption" role="status" aria-live="polite" data-testid="save-status">
                     {saveText}
                   </span>
-                  <button type="button" className="btn" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)}>
-                    导出
+                  <button type="button" className="btn" aria-expanded={exportOpen} onClick={() => (exportOpen ? setExportOpen(false) : openExport('pdf'))}>
+                    {t('editor.export')}
                   </button>
-                  <button type="button" className="btn btn-primary" onClick={() => void doSave()} disabled={save.kind === 'saving'} title="保存（Ctrl+S）">
-                    保存
+                  <button type="button" className="btn btn-primary" onClick={() => void doSave()} disabled={save.kind === 'saving'} title={t('editor.saveTitle')}>
+                    {t('editor.save')}
                   </button>
                 </>
               }
             />
             {save.kind === 'error' ? (
               <p className="state state-error" role="alert">
-                没有保存：{save.message}
+                {t('editor.saveErr', { reason: save.message })}
               </p>
             ) : null}
             {exportOpen ? (
-              <ExportPanel hasSource={pendingSource.current !== null || Boolean(session.sourceAssetId)} onExport={doExport} onClose={() => setExportOpen(false)} />
+              <ExportPanel
+                key={exportKey}
+                initialFormat={exportFormat}
+                width={session.editor.width}
+                height={session.editor.height}
+                beadMm={brandById(session.brandId).bead_mm}
+                hasSource={pendingSource.current !== null || Boolean(session.sourceAssetId)}
+                onExport={doExport}
+                onClose={() => setExportOpen(false)}
+              />
             ) : null}
             {exportError ? (
               <p className="state state-error" role="alert">
-                没有导出：{exportError}
+                {t('editor.exportErr', { reason: exportError })}
               </p>
             ) : null}
           </section>
         ) : (
           <>
+            <Hero onUpload={startUpload} onSample={startSample} />
             {vecOpen ? <VectorizePanel onClose={() => setVecOpen(false)} /> : null}
-            <section className="hero" aria-labelledby="hero-title">
-              <h1 id="hero-title">把灵感拼成真的作品</h1>
-              <p className="lead">从一张图片开始，得到能照着拼的图纸、清楚的材料表，作品留在你自己手里。</p>
-            </section>
 
             <section id="create" className="panel" aria-labelledby="create-title">
-              <h2 id="create-title">从图片开始</h2>
+              <h2 id="create-title">{t('create.title')}</h2>
               <CreatePanel
                 onCreated={onCreated}
+                sampleRequest={sampleRequest}
                 onOpenVectorize={() => {
                   setVecOpen(true)
                   requestAnimationFrame(() => document.getElementById('vectorize')?.scrollIntoView({ block: 'start' }))
@@ -267,41 +356,37 @@ export function App() {
             </section>
 
             <section id="library" className="panel" aria-labelledby="library-title">
-              <h2 id="library-title">我的作品</h2>
+              <h2 id="library-title">{t('nav.library')}</h2>
               {openError ? (
                 <p className="state state-error" role="alert">
-                  打不开：{openError}
+                  {t('editor.openErr', { reason: openError })}
                 </p>
               ) : null}
               <Library onOpen={(id) => void onOpenSaved(id)} refreshKey={libraryKey} importSlot={<ImportButton onImported={() => setLibraryKey((k) => k + 1)} />} />
             </section>
-
-            <section id="sample" className="panel" aria-labelledby="sample-title">
-              <h2 id="sample-title">示例图纸</h2>
-              <SamplePattern />
-            </section>
-
-            <section className="upcoming" aria-labelledby="upcoming-title">
-              <h2 id="upcoming-title">即将提供</h2>
-              <ul className="cards">
-                {upcoming.map((item) => (
-                  <li key={item.title} className="card">
-                    <h3>{item.title}</h3>
-                    <p>{item.body}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
           </>
         )}
 
-        <p className="privacy">你的图片只在本浏览器里处理，本网站不会把图片发送到任何服务器。作品保存在你的设备上，可随时导出或删除。{endpointHost ? ` ${t('vec.privacyNote', { host: endpointHost })}` : ''}</p>
+        <ServiceSection />
+
+        <p className="privacy">
+          {t('privacy')}
+          {endpointHost ? ` ${t('vec.privacyNote', { host: endpointHost })}` : ''}
+        </p>
       </main>
 
       <footer className="site-footer">
-        <span>Beads, Yours · 晏铭湛箴</span>
-        <span>开源：MIT</span>
-        <span className="caption">MARD、Hama、Perler、Artkal 等为各自权利人的商标，这里只用来标明色号相容，与这些品牌无关。色值是屏幕参考值。</span>
+        <span>{t('app.name')} · 晏铭湛箴</span>
+        <span>
+          <a href="https://github.com/Ya-MiC/ymzz-bead-atlas" target="_blank" rel="noreferrer noopener">
+            {t('footer.license')}
+          </a>
+          {' · '}
+          <button type="button" className="link-btn" aria-expanded={vecOpen} aria-controls="vectorize" onClick={() => setVecOpen((o) => !o)} data-testid="vec-open" hidden={Boolean(session)}>
+            {t('vec.open')}
+          </button>
+        </span>
+        <span className="caption">{t('footer.trademark')}</span>
       </footer>
     </div>
   )

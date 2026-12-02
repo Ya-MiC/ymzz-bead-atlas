@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" width="520" height="520">
+  <!-- Beads, Yours 範例圖：本專案自繪的橘貓（MIT，與倉庫同授權） -->
+  <rect width="520" height="520" fill="#F4DDE7"/>
+  <circle cx="260" cy="292" r="196" fill="#B9DDF1"/>
+  <!-- 耳朵 -->
+  <path d="M118 210 L150 70 L236 150 Z" fill="#E8893A"/>
+  <path d="M402 210 L370 70 L284 150 Z" fill="#E8893A"/>
+  <path d="M142 186 L160 108 L210 152 Z" fill="#F6B8C4"/>
+  <path d="M378 186 L360 108 L310 152 Z" fill="#F6B8C4"/>
+  <!-- 臉 -->
+  <ellipse cx="260" cy="282" rx="168" ry="148" fill="#F29C4A"/>
+  <!-- 額頭條紋 -->
+  <path d="M236 146 h14 v52 h-14 Z M270 146 h14 v52 h-14 Z M206 160 h12 v34 h-12 Z M302 160 h12 v34 h-12 Z" fill="#C9661F"/>
+  <!-- 白色口鼻 -->
+  <ellipse cx="260" cy="350" rx="92" ry="70" fill="#FFF7EC"/>
+  <!-- 眼睛 -->
+  <ellipse cx="196" cy="268" rx="34" ry="40" fill="#2B2420"/>
+  <ellipse cx="324" cy="268" rx="34" ry="40" fill="#2B2420"/>
+  <circle cx="208" cy="254" r="12" fill="#FFFFFF"/>
+  <circle cx="336" cy="254" r="12" fill="#FFFFFF"/>
+  <circle cx="186" cy="284" r="6" fill="#FFFFFF"/>
+  <circle cx="314" cy="284" r="6" fill="#FFFFFF"/>
+  <!-- 鼻子與嘴 -->
+  <path d="M240 318 h40 l-20 22 Z" fill="#E5697E"/>
+  <path d="M260 340 q-14 26 -38 18 M260 340 q14 26 38 18" fill="none" stroke="#2B2420" stroke-width="8" stroke-linecap="round"/>
+  <!-- 腮紅 -->
+  <ellipse cx="142" cy="330" rx="26" ry="16" fill="#F27C93"/>
+  <ellipse cx="378" cy="330" rx="26" ry="16" fill="#F27C93"/>
+  <!-- 鬍鬚 -->
+  <path d="M60 300 h80 M66 340 l78 -14 M460 300 h-80 M454 340 l-78 -14" stroke="#2B2420" stroke-width="7" stroke-linecap="round"/>
+  <!-- 小愛心 -->
+  <path d="M430 96 c0 -22 32 -22 32 0 c0 -22 32 -22 32 0 c0 24 -32 40 -32 52 c0 -12 -32 -28 -32 -52 Z" fill="#E5394E"/>
+  <path d="M40 430 c0 -16 24 -16 24 0 c0 -16 24 -16 24 0 c0 18 -24 30 -24 38 c0 -8 -24 -20 -24 -38 Z" fill="#E5394E"/>
+</svg>

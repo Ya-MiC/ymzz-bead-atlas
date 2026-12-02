@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { storageEstimate, type ProjectSummary } from '@ymzz/bead-local-vault'
 import { getVault } from './vaultClient.ts'
 import { brandById } from '../../engine/palettes.ts'
+import { makeT, useLocale } from '../../i18n/index.ts'
 
 interface Props {
   onOpen: (id: string) => void
@@ -11,7 +12,12 @@ interface Props {
   refreshKey?: number
 }
 
-const fmt = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+const fmts = new Map<string, Intl.DateTimeFormat>()
+const fmtFor = (l: string) => {
+  let f = fmts.get(l)
+  if (!f) fmts.set(l, (f = new Intl.DateTimeFormat(l === 'en' ? 'en' : l === 'zh-Hant' ? 'zh-TW' : 'zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })))
+  return f
+}
 
 function brandName(id: string): string {
   try {
@@ -25,7 +31,9 @@ export function Library({ onOpen, importSlot, refreshKey = 0 }: Props) {
   const [items, setItems] = useState<ProjectSummary[] | null>(null)
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState<string | null>(null)
-  const [usage, setUsage] = useState('')
+  const locale = useLocale()
+  const t = makeT(locale)
+  const [usage, setUsage] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -33,7 +41,7 @@ export function Library({ onOpen, importSlot, refreshKey = 0 }: Props) {
       setItems(await vault.listProjects())
       setError('')
       const est = await storageEstimate().catch(() => null)
-      if (est && est.quota) setUsage(`已用 ${(est.usage / 1024 / 1024).toFixed(1)} MB`)
+      if (est && est.quota) setUsage(est.usage)
     } catch (e) {
       setItems([])
       setError(e instanceof Error ? e.message : String(e))
@@ -57,7 +65,7 @@ export function Library({ onOpen, importSlot, refreshKey = 0 }: Props) {
   return (
     <div className="create">
       <p className="caption">
-        作品保存在这个浏览器里。清除浏览器的网站数据时，没导出的作品会一起删除，请定期导出备份。{usage ? ` ${usage}。` : ''}
+        {t('lib.note')}{usage !== null ? ' ' + t('lib.used', { mb: (usage / 1024 / 1024).toFixed(1) }) : ''}
       </p>
       {importSlot}
       {error ? (
@@ -67,35 +75,38 @@ export function Library({ onOpen, importSlot, refreshKey = 0 }: Props) {
       ) : null}
       {items === null ? (
         <p className="state" role="status">
-          正在读取作品库…
+          {t('lib.loading')}
         </p>
       ) : items.length === 0 ? (
-        <p className="state">还没有保存的作品。</p>
+        <>
+          <p className="state">{t('lib.empty')}</p>
+          <p className="caption">{t('library.empty')}</p>
+        </>
       ) : (
-        <ul className="library" aria-label="我的作品">
+        <ul className="library" aria-label={t('nav.library')}>
           {items.map((p) => (
             <li key={p.id} className="library-item">
               <div className="meta">
                 <strong>{p.title}</strong>
                 <span className="caption">
-                  {p.brandIds.map(brandName).join('、')} · {p.gridWidth}×{p.gridHeight} 格 · <span className="num">{p.beadCount}</span> 颗 · {fmt.format(new Date(p.updatedAt))}
+                  {t('lib.meta', { brands: p.brandIds.map(brandName).join(locale === 'en' ? ', ' : '、'), w: p.gridWidth, h: p.gridHeight, n: p.beadCount, at: fmtFor(locale).format(new Date(p.updatedAt)) })}
                 </span>
               </div>
               <button type="button" className="btn" onClick={() => onOpen(p.id)}>
-                打开
+                {t('lib.open')}
               </button>
               {confirming === p.id ? (
                 <>
                   <button type="button" className="btn btn-danger" onClick={() => void remove(p.id)}>
-                    确认删除
+                    {t('lib.confirm')}
                   </button>
                   <button type="button" className="btn" onClick={() => setConfirming(null)}>
-                    保留
+                    {t('lib.keep')}
                   </button>
                 </>
               ) : (
-                <button type="button" className="btn" onClick={() => setConfirming(p.id)} aria-label={`删除 ${p.title}`}>
-                  删除
+                <button type="button" className="btn" onClick={() => setConfirming(p.id)} aria-label={t('lib.deleteLabel', { title: p.title })}>
+                  {t('lib.delete')}
                 </button>
               )}
             </li>
