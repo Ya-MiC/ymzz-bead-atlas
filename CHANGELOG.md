@@ -2,6 +2,21 @@
 
 這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 到 0.1.0 為止都沒有修改；0.1.1 修了 `convert.py` 的 coordinates.csv 空格列 `row` 欄位並補 `NOTICE.md` 無關聯聲明（PR #17），SkillPay ZIP 的 `content_sha256` 因此從 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54` 變成 `dbe45f683181e2fb0a6e12c6e7d4bd3e6993004d8b932dc321d5b333a927978e`。ZIP 本身不在 repo 裡（`dist/` 不追蹤），要不要重新產生並上傳 SkillPay 另行決定。
 
+## 未發佈（分支 feat/product-ready）：網頁版產品化——第一次來的人能直接用
+
+**DSH 插件與 Python 引擎沒有修改**；只改網頁版（`apps/web`，private）、README 頂部與文件。npm 版本號未變（README 改動要等下次發佈才會出現在 npm 頁面）。
+
+- **首頁**：大標、「上传照片」「试试范例」、三步說明；拿掉「开发版」標籤和主流程上的開發者用語（向量化設定收進「高级」摺疊區與頁尾連結）。稽核表見 `docs/PRODUCT_AUDIT.md`。
+- **流程**：4 步進度條；預設 MARD 52×52 格；拖放上傳；生成後有「下一步」列。
+- **列印**：A4 PDF（零相依、自寫 PDF writer，每頁一張 150 dpi 圖，避開中文字型嵌入與授權問題）：封面縮圖＋底板分佈＋色號圖例與用量／建議準備量，每塊底板一頁、格內印色號、尺規與每 5 格粗線。可選底板尺寸；超過 120 頁時停用下載。
+- **購物清單**：TXT 下載與一鍵複製，按色號列出用量與建議準備量（＋10%，至少＋5）。
+- **語言**：全站简体中文／繁體中文／English（i18n 模組不變，新增 `i18n/app.ts`、`i18n/sizes.ts`），記在本機。
+- **定製服務／關於**：三種參考價（取自 11-30 定價表）、GitHub 留言連結（正式聯絡方式待公佈）；不收款、無評價。
+- **懸停**：中心豆上方多一個色號小標籤；`docs/HOVER_SPEC.md` 的數值不變。
+- **分享**：標題、描述、`og:*`、`twitter:card`、1200×630 分享圖、apple-touch-icon。
+- **上線**：沒有部署；本人要點的步驟見 `docs/PRODUCT_LAUNCH.md`（GitHub Pages 或 Cloudflare Pages）。
+- 測試：網頁單元 134 → 146；e2e 47 通過／7 略過 → 53 通過／7 略過（新增 `e2e/product.spec.ts`：桌面 1440 與手機 390 的完整首次使用流程、上傳與錯誤、語言切換）。
+
 ## 未發佈（分支 feat/svg-model-picker）：向量化模型面板、CodeQL 誤報修正
 
 **DSH 插件與 Python 引擎的行為沒有改**（`ImageUploader.tsx` 只多一個 `src` 把關，見下）；網頁版（`apps/web`，private）有改。npm 版本號未變。
