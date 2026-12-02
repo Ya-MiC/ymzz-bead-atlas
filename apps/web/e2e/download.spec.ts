@@ -33,7 +33,7 @@ test('download page: three install ways, copy buttons, license, FAQ', async ({ p
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('curl -fsSL https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.sh | sh')
 
   // 方式 3：npm / pnpm ＋ AI 提示詞
-  await expect(page.getByTestId('code-npm')).toHaveText('npx -y @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @ymzz/bead-atlas')
+  await expect(page.getByTestId('code-npm')).toHaveText('npx -y -p pnpm@11.28.5 -p @deepseek-ai/dsh@0.2.2-rc.5 dsh plugin --profile web add @ymzz/bead-atlas')
   await expect(page.getByTestId('code-pnpm')).toHaveText('pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @ymzz/bead-atlas')
   await page.getByTestId('copy-prompt').click()
   const prompt = await page.evaluate(() => navigator.clipboard.readText())

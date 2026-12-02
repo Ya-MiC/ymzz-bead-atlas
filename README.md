@@ -34,9 +34,9 @@
    ```sh
    curl -fsSL https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.sh | sh
    ```
-3. **npm / pnpm 一行**（之後 `npx -y @deepseek-ai/dsh@0.2.2-rc.5 web` 啟動）：
+3. **npm / pnpm 一行**（之後 `npx -y -p pnpm@11.28.5 -p @deepseek-ai/dsh@0.2.2-rc.5 dsh web` 啟動）：
    ```sh
-   npx -y @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @ymzz/bead-atlas
+   npx -y -p pnpm@11.28.5 -p @deepseek-ai/dsh@0.2.2-rc.5 dsh plugin --profile web add @ymzz/bead-atlas
    pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @ymzz/bead-atlas
    ```
    只跑 `npm i -g @ymzz/bead-atlas` 不會出現在 DSH 裡：DSH 只載入它自己 profile 裡的插件。
@@ -144,7 +144,7 @@ python scripts/convert.py "圖片路徑" --output "輸出資料夾" --preset "�
 
 ### 8.1 需要的環境
 
-1. DSH 0.2.2-rc.5 以上、0.3 以下（`npm install -g @deepseek-ai/dsh`）。DSH 0.2.2-rc.5 安裝插件時用它自帶的 pnpm（2026-12-02 在沒有 pnpm 的乾淨容器實測），`PATH` 上不需要另外裝 pnpm。
+1. DSH 0.2.2-rc.5 以上、0.3 以下（`npm install -g @deepseek-ai/dsh`）。DSH 安裝插件時會執行 `pnpm`（要在 `PATH` 上；DSH 不自帶，2026-12-02 在乾淨的 GitHub Actions 環境確認）。一行命令安裝（方式 2）與 `npx -p pnpm@…` 寫法會自動處理；手動 `dsh plugin add` 前請先 `npm i -g pnpm`。
 2. Node 24.9 以上（DSH 本身的要求）。
 3. Python 3.10 以上，以及 Pillow 12.1 以上（建議直接 `python -m pip install -r requirements.txt`，會裝 13.0.0）。插件不會替你安裝 Python 或 Pillow。
 

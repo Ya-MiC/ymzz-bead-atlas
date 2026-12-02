@@ -9,14 +9,15 @@ export const ASSETS = {
 }
 const RAW = 'https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/'
 export const DSH_VERSION = '0.2.2-rc.5'
+export const PNPM_VERSION = '11.28.5'
 export const CMD = {
   win: `irm ${RAW}install.ps1 | iex`,
   winUninstall: `& ([scriptblock]::Create((irm ${RAW}install.ps1))) -Uninstall`,
   unix: `curl -fsSL ${RAW}install.sh | sh`,
   unixUninstall: `curl -fsSL ${RAW}install.sh | sh -s -- --uninstall`,
-  npm: `npx -y @deepseek-ai/dsh@${DSH_VERSION} plugin --profile web add @ymzz/bead-atlas`,
+  npm: `npx -y -p pnpm@${PNPM_VERSION} -p @deepseek-ai/dsh@${DSH_VERSION} dsh plugin --profile web add @ymzz/bead-atlas`,
   pnpm: `pnpm dlx @deepseek-ai/dsh@${DSH_VERSION} plugin --profile web add @ymzz/bead-atlas`,
-  start: `npx -y @deepseek-ai/dsh@${DSH_VERSION} web`,
+  start: `npx -y -p pnpm@${PNPM_VERSION} -p @deepseek-ai/dsh@${DSH_VERSION} dsh web`,
 }
 export const LICENSE_URL = `${REPO}/blob/main/LICENSE`
 export const COMMERCIAL_URL = `${REPO}/blob/main/COMMERCIAL-LICENSE.md`
