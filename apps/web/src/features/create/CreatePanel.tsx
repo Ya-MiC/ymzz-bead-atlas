@@ -255,7 +255,8 @@ export function CreatePanel({ onCreated, onOpenVectorize, sampleRequest = 0 }: P
         />
         {img ? (
           <div className="dropzone-picked">
-            <img className="dropzone-thumb" src={img.url} alt="" />
+            {/* img.url 只會是 URL.createObjectURL 產生的 blob: 位址；含 HTML 特殊字元的值一律不載入（縱深防禦，同 CropBox） */}
+            <img className="dropzone-thumb" src={/["&<>]/.test(img.url) ? '' : img.url} alt="" />
             <span className="dropzone-name">{t('create.picked', { name: img.file.name })}</span>
             <button type="button" className="btn" onClick={openPicker} disabled={busy}>
               {t('create.change')}
