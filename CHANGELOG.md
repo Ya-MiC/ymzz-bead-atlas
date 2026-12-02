@@ -2,6 +2,19 @@
 
 這份文件記錄 YMZZ Bead Atlas（晏銘湛箴_拼豆圖譜）每個版本做了什麼。Python Skill（`scripts/convert.py`、色卡、`brands.json`、presets）與 SkillPay ZIP 到 0.1.0 為止都沒有修改；0.1.1 修了 `convert.py` 的 coordinates.csv 空格列 `row` 欄位並補 `NOTICE.md` 無關聯聲明（PR #17），SkillPay ZIP 的 `content_sha256` 因此從 `ca028db2d6d0827095edb305e532b6b1583e569175bf276e1259835ec6df4c54` 變成 `dbe45f683181e2fb0a6e12c6e7d4bd3e6993004d8b932dc321d5b333a927978e`。ZIP 本身不在 repo 裡（`dist/` 不追蹤），要不要重新產生並上傳 SkillPay 另行決定。
 
+## 0.2.0（未發佈，分支 feat/commercial-release）：授權變更、三種安裝方式、官網下載頁、發佈自動化
+
+- **授權由 MIT 改為 AGPL-3.0-only，並提供商業授權（雙授權）。** 自 0.2.0 起適用（本人 2026-12-02 16:25 KST 決定）。任何人仍可免費使用，包含商業用途；AGPL 的義務是：散佈或透過網路提供修改版時要提供對應原始碼。不想承擔這些義務可購買商業授權（`COMMERCIAL-LICENSE.md`）。用本工具產生的圖紙不受 AGPL 約束。
+- **先前已發佈的版本不變**：npm `@ymzz/bead-atlas@0.1.0`、0.1.x 原始碼、已售出的 SkillPay ZIP 仍依 MIT（`LICENSES/MIT.txt`）。
+- 色卡資料（maxcleme/beadcolors）仍為 MIT（`NOTICE.md`、`REUSE.toml`）。新增 `CLA.md`、`CONTRIBUTING.md`、`TRADEMARKS.md`。外部 PR 需先同意 CLA。
+- SkillPay ZIP 的 `content_sha256` 因 LICENSE／NOTICE 變更而改變（新值見 PR 說明；ZIP 不在 repo）。
+- 安裝：`scripts/install/install.sh`、`install.ps1`（一行安裝、SHA-512 校驗、不需管理員、`--uninstall`／`-Uninstall`）；打包版 `scripts/package/`（Windows 安裝程式與可攜版由 GitHub Actions 在 windows-latest 建置）。
+- 官網：網頁版新增「下載／安裝」頁（`download.html`）：打包版、一行命令、npm/pnpm＋給 AI 的提示詞、系統需求、授權與商業授權、常見問題。
+- 修正：`install.ps1` 的 Python 檢查在 Windows PowerShell 5.1 不再因引號被吃掉而 SyntaxError；打包版煙測改為直接帶參數啟動 `Bead Atlas.cmd`（路徑有空格時不再寫不出 log）。
+- 修正：`install.ps1` 在以系統管理員執行時改為警告並繼續裝到使用者資料夾（GitHub Windows runner 預設是提升權限，不再因此失敗）。
+- 修正：DSH 安裝插件時會執行 `pnpm`（要在 `PATH` 上，DSH 不自帶）。一行命令安裝會在缺少時把 pnpm 裝到使用者資料夾（不需管理員）；npx 命令改成 `npx -y -p pnpm@11.28.5 -p @deepseek-ai/dsh@… dsh …`；打包版內建 pnpm；`pack:check` 在 Windows 可執行。
+- 發佈：`release.yml` 改為 npm trusted publishing（OIDC、provenance），並把安裝腳本、Windows 安裝程式與 SHA256SUMS 附到 GitHub Release 草稿。
+
 ## 未發佈（分支 feat/product-ready）：網頁版產品化——第一次來的人能直接用
 
 **DSH 插件與 Python 引擎沒有修改**；只改網頁版（`apps/web`，private）、README 頂部與文件。npm 版本號未變（README 改動要等下次發佈才會出現在 npm 頁面）。

@@ -10,6 +10,8 @@ SKILL_DIR = ROOT
 INCLUDED = [
     "SKILL.md",
     "LICENSE",
+    "COMMERCIAL-LICENSE.md",
+    "LICENSES/MIT.txt",
     "NOTICE.md",
     "requirements.txt",
     "scripts/convert.py",

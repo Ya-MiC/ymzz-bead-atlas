@@ -99,24 +99,42 @@ jobs:
         env:
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'stage' }}
         run: |
+          # trusted publishing（OIDC）會自動附上 provenance；publish 模式再明確加 --provenance
           if [ "$MODE" = "publish" ]; then
-            npm publish --access public
+            npm publish --access public --provenance
           else
             npm stage publish --access public
           fi
 
-  github-release:
-    # 在 GitHub 上建立 Release 草稿並附上 tarball 與 SHA256SUMS，不自動公開
+  package-windows:
+    # Windows 安裝程式與可攜版（含安裝→首次啟動→插件註冊→解除安裝的冒煙測試）
     if: startsWith(github.ref, 'refs/tags/v')
     needs: verify
+    uses: ./.github/workflows/package-windows.yml
+
+  github-release:
+    # 在 GitHub 上建立 Release 草稿：npm tarball、一行安裝腳本、Windows 安裝程式／可攜版、SHA256SUMS。
+    # 只是草稿，不自動公開；檔名固定，官網用 releases/latest/download/<檔名> 連結。
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [verify, package-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: npm-tarball
           path: dist-release
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-package
+          path: dist-release
+      - name: Add installer scripts and checksums
+        run: |
+          cp scripts/install/install.sh scripts/install/install.ps1 dist-release/
+          rm -f dist-release/SHA256SUMS dist-release/SHA256SUMS-windows.txt
+          cd dist-release && sha256sum -- * | tee SHA256SUMS
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}

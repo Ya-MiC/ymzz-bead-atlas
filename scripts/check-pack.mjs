@@ -10,14 +10,17 @@ import { execFileSync } from 'node:child_process'
 
 const BUDGET = { packed: 160 * 1024, unpacked: 600 * 1024, files: 45 }
 const ALLOW = [
-  /^package\.json$/, /^README\.md$/, /^LICENSE$/, /^NOTICE\.md$/, /^requirements\.txt$/,
+  /^package\.json$/, /^README\.md$/, /^LICENSE$/, /^NOTICE\.md$/, /^COMMERCIAL-LICENSE\.md$/, /^LICENSES\/MIT\.txt$/, /^requirements\.txt$/,
   /^docs\/DSH-PLUGIN\.md$/, /^dsh-plugin\/(icon\.svg|cordis\.patch\.yml)$/, /^dsh-plugin\/lib\/(index|client)\.js$/,
   /^locale\/[a-z-]+\.json$/, /^scripts\/(convert\.py|brands\.json)$/, /^scripts\/data\/[A-Za-z_]+\.csv$/, /^scripts\/presets\/[a-z0-9-]+\.json$/,
 ]
-const REQUIRED = ['package.json', 'README.md', 'LICENSE', 'NOTICE.md', 'dsh-plugin/lib/index.js', 'dsh-plugin/lib/client.js', 'scripts/convert.py', 'scripts/brands.json']
+const REQUIRED = ['package.json', 'README.md', 'LICENSE', 'NOTICE.md', 'COMMERCIAL-LICENSE.md', 'dsh-plugin/lib/index.js', 'dsh-plugin/lib/client.js', 'scripts/convert.py', 'scripts/brands.json']
 const SECRET = /(^|\/)(\.env|.*\.pem|.*\.key|id_rsa|\.npmrc)$/i
 
-const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8' })
+// Windows: npm is npm.cmd, which Node 24 refuses to spawn without a shell (EINVAL; ENOENT for plain 'npm').
+// The arguments are fixed literals, so shell: true is safe here.
+const win = process.platform === 'win32'
+const out = execFileSync(win ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8', shell: win })
 const info = JSON.parse(out)[0]
 const paths = info.files.map((f) => f.path)
 const problems = []

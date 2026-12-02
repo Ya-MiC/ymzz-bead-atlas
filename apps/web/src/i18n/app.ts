@@ -218,7 +218,7 @@ export const appZhCN = {
   'service.github': '在 GitHub 留言',
 
   'about.title': '关于 Beads, Yours',
-  'about.body': '一个免费、开源（MIT）的拼豆图纸工具，由晏铭湛箴制作。图纸在你的浏览器里生成，作品存在你自己的设备上。',
+  'about.body': '一个免费、开源（AGPL-3.0）的拼豆图纸工具，由晏铭湛箴制作。图纸在你的浏览器里生成，作品存在你自己的设备上。',
   'about.source': '源代码',
 
   'sample.title': '范例图纸',
@@ -228,7 +228,7 @@ export const appZhCN = {
 
   'privacy': '你的照片只在本浏览器里处理，本网站不会把照片发送到任何服务器。作品保存在你的设备上，可以随时导出或删除。',
   'footer.trademark': 'MARD、Hama、Perler、Artkal 等为各自权利人的商标，这里只用来标明色号相容，与这些品牌无关。色值是屏幕参考值。',
-  'footer.license': '开源：MIT',
+  'footer.license': '开源：AGPL-3.0 · 源代码',
 }
 
 export type AppKey = keyof typeof appZhCN
@@ -450,7 +450,7 @@ export const appZhHant: AppDict = {
   'service.github': '在 GitHub 留言',
 
   'about.title': '關於 Beads, Yours',
-  'about.body': '一個免費、開源（MIT）的拼豆圖紙工具，由晏銘湛箴製作。圖紙在你的瀏覽器裡生成，作品存在你自己的裝置上。',
+  'about.body': '一個免費、開源（AGPL-3.0）的拼豆圖紙工具，由晏銘湛箴製作。圖紙在你的瀏覽器裡生成，作品存在你自己的裝置上。',
   'about.source': '原始碼',
 
   'sample.title': '範例圖紙',
@@ -460,7 +460,7 @@ export const appZhHant: AppDict = {
 
   'privacy': '你的照片只在本瀏覽器裡處理，本網站不會把照片傳送到任何伺服器。作品儲存在你的裝置上，可以隨時匯出或刪除。',
   'footer.trademark': 'MARD、Hama、Perler、Artkal 等為各自權利人的商標，這裡只用來標明色號相容，與這些品牌無關。色值是螢幕參考值。',
-  'footer.license': '開源：MIT',
+  'footer.license': '開源：AGPL-3.0 · 原始碼',
 }
 
 export const appEn: AppDict = {
@@ -679,7 +679,7 @@ export const appEn: AppDict = {
   'service.github': 'Message on GitHub',
 
   'about.title': 'About Beads, Yours',
-  'about.body': 'A free, open-source (MIT) bead pattern tool by YanMing Cao. Patterns are generated in your browser and stay on your own device.',
+  'about.body': 'A free, open-source (AGPL-3.0) bead pattern tool by YanMing Cao. Patterns are generated in your browser and stay on your own device.',
   'about.source': 'Source code',
 
   'sample.title': 'Sample pattern',
@@ -689,5 +689,5 @@ export const appEn: AppDict = {
 
   'privacy': 'Your photos are processed only in this browser; this site never sends them to any server. Patterns are saved on your device and can be exported or deleted at any time.',
   'footer.trademark': 'MARD, Hama, Perler, Artkal and others are trademarks of their owners, used here only to name compatible colour codes; this site is not affiliated with them. Colours are screen references.',
-  'footer.license': 'Open source: MIT',
+  'footer.license': 'Open source: AGPL-3.0 · Source',
 }

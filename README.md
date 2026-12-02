@@ -22,6 +22,43 @@
 - 想要手工精修：頁面上「定製服務」有參考價與聯絡方式（目前是 GitHub 留言，正式聯絡方式待公佈）。
 - 自己架站：`pnpm install && pnpm run web:build`，把 `apps/web/dist` 放到任何靜態主機（Cloudflare Pages 設定見 `docs/PRODUCT_LAUNCH.md`）。
 
+## 安裝 / Install（三種方式，任選一種）
+
+完整說明、複製按鈕、給 AI 的提示詞與常見問題在官網的「下載安裝」頁（`apps/web/download.html`，Pages 開啟後為 <https://ya-mic.github.io/ymzz-bead-atlas/download.html>）。三種方式都會把插件裝進 DeepSeek Harness（DSH），裝好後在 DSH **左邊欄**點「Bead Atlas」。
+
+1. **打包好的軟體（Windows）**：[BeadAtlas-Setup-win-x64.exe](https://github.com/Ya-MiC/ymzz-bead-atlas/releases/latest/download/BeadAtlas-Setup-win-x64.exe)（每使用者安裝、不需管理員；內含 DSH、Node.js、Python、Pillow；第一次啟動需連網一次）。也有[免安裝版 zip](https://github.com/Ya-MiC/ymzz-bead-atlas/releases/latest/download/BeadAtlas-portable-win-x64.zip) 與 [SHA256SUMS](https://github.com/Ya-MiC/ymzz-bead-atlas/releases/latest/download/SHA256SUMS)。第一個含安裝程式的 Release 發佈後連結才有效；安裝程式尚未做程式碼簽章。
+2. **一行命令**（需要 Node.js 24.9+；校驗 SHA-512、不需管理員、可 `--uninstall`）：
+   ```powershell
+   irm https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.ps1 | iex
+   ```
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.sh | sh
+   ```
+3. **npm / pnpm 一行**（之後 `npx -y -p pnpm@11.28.5 -p @deepseek-ai/dsh@0.2.2-rc.5 dsh web` 啟動）：
+   ```sh
+   npx -y -p pnpm@11.28.5 -p @deepseek-ai/dsh@0.2.2-rc.5 dsh plugin --profile web add @ymzz/bead-atlas
+   pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @ymzz/bead-atlas
+   ```
+   只跑 `npm i -g @ymzz/bead-atlas` 不會出現在 DSH 裡：DSH 只載入它自己 profile 裡的插件。
+
+<a id="license"></a>
+
+## 授權 / License
+
+本專案自 **0.2.0** 起以 **GNU AGPL-3.0-only** 授權（見 [LICENSE](LICENSE)）：任何人可免費使用、修改與散佈，**包含商業用途**；
+但若你散佈本軟體或修改版，或透過網路向使用者提供**修改後的版本**，必須依 AGPL 提供對應原始碼。
+用本工具**產生的圖紙與成品**不受 AGPL 約束，可自由使用與販售。
+如果你的產品或服務不能遵守這些義務（例如要閉源整合），可購買[商業授權](COMMERCIAL-LICENSE.md)。
+色卡資料來自 [maxcleme/beadcolors](https://github.com/maxcleme/beadcolors)，仍為 MIT（見 [NOTICE.md](NOTICE.md)、[REUSE.toml](REUSE.toml)）。
+**先前已發佈的版本（npm 0.1.0、0.1.x 原始碼與已售出的 SkillPay ZIP）仍依 MIT 提供**，MIT 原文保存在 [LICENSES/MIT.txt](LICENSES/MIT.txt)。
+貢獻程式碼前請先同意 [CLA](CLA.md)（見 [CONTRIBUTING.md](CONTRIBUTING.md)）。名稱與標誌不隨程式碼授權（[TRADEMARKS.md](TRADEMARKS.md)）。
+
+**English** — From **0.2.0** this project is licensed under **GNU AGPL-3.0-only**: free for everyone, including
+commercial use, subject to the AGPL's obligations (if you distribute it, or offer a **modified version** to users over a
+network, you must provide the Corresponding Source). Patterns and bead work **made with** the tool are not covered.
+If you cannot meet those obligations, a [Commercial License](COMMERCIAL-LICENSE.md) is available. Palette data stays
+MIT. Releases up to 0.1.x remain MIT. Contributions require the [CLA](CLA.md). Names and logos are not licensed.
+
 ---
 
 ## 給 Agent／開發者：Skill 與 Python 引擎
@@ -97,7 +134,7 @@ python scripts/convert.py "圖片路徑" --output "輸出資料夾" --preset "�
 
 ## 7. 授權與來源
 
-MIT。色卡資料來自 maxcleme/beadcolors（MIT），逐檔雜湊與完整授權見 `NOTICE.md`。參考專案與 REA 取證說明見 `docs/evidence.md`。
+見上方「[授權 / License](#license)」。色卡逐檔雜湊與完整授權見 `NOTICE.md`。參考專案與 REA 取證說明見 `docs/evidence.md`。
 
 ## 8. Install Bead Atlas in DSH（在 DeepSeek Harness 裡用圖形介面）
 
@@ -107,7 +144,7 @@ MIT。色卡資料來自 maxcleme/beadcolors（MIT），逐檔雜湊與完整授
 
 ### 8.1 需要的環境
 
-1. DSH 0.2.2-rc.5 以上、0.3 以下（`npm install -g @deepseek-ai/dsh`），以及 `PATH` 上可用的 `pnpm`（DSH 安裝插件時會呼叫它）。
+1. DSH 0.2.2-rc.5 以上、0.3 以下（`npm install -g @deepseek-ai/dsh`）。DSH 安裝插件時會執行 `pnpm`（要在 `PATH` 上；DSH 不自帶，2026-12-02 在乾淨的 GitHub Actions 環境確認）。一行命令安裝（方式 2）與 `npx -p pnpm@…` 寫法會自動處理；手動 `dsh plugin add` 前請先 `npm i -g pnpm`。
 2. Node 24.9 以上（DSH 本身的要求）。
 3. Python 3.10 以上，以及 Pillow 12.1 以上（建議直接 `python -m pip install -r requirements.txt`，會裝 13.0.0）。插件不會替你安裝 Python 或 Pillow。
 

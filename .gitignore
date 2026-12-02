@@ -8,3 +8,4 @@ dsh-plugin/lib/
 *.tgz
 test-results/
 playwright-report/
+.cache/

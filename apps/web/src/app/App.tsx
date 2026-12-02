@@ -258,6 +258,9 @@ export function App() {
           <a className="nav-link" href="#service">
             {t('nav.service')}
           </a>
+          <a className="nav-link" href="./download.html" data-testid="nav-download">
+            {t('nav.download')}
+          </a>
           <label className="lang-switch">
             <span className="visually-hidden">{t('nav.lang')}</span>
             <select

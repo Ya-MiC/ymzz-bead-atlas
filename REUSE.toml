@@ -1,0 +1,7 @@
+version = 1
+
+[[annotations]]
+path = "scripts/data/**"
+SPDX-FileCopyrightText = "2020 maxcleme and beadcolors contributors"
+SPDX-License-Identifier = "MIT"
+
