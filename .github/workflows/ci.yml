@@ -23,7 +23,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python scripts/package.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ymzz-bead-atlas-skill
           path: dist/ymzz-bead-atlas.zip
@@ -79,14 +79,14 @@ jobs:
           CI: "true"
       # 2048×2048 的幀率與耗時（test-results/perf/hover-2048.json）每次都留存，方便看趨勢
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: perf-2048
           path: test-results/perf
           if-no-files-found: ignore
           retention-days: 30
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-traces
           path: test-results/e2e
