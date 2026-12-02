@@ -62,12 +62,24 @@ test('first-time user: sample → pattern → hover → print PDF → shopping l
 
   // 4. 懸停（只有滑鼠裝置；觸控手機沒有懸停）：中心浮起，讀數顯示色號
   if (project === 'desktop-1440') {
-    const box = (await page.getByTestId('pattern-overlay').boundingBox())!
-    const cell = box.width / 52
-    await page.mouse.move(box.x + 26.5 * cell, box.y + 26.5 * cell)
-    await expect.poll(async () => Number((await overlayData(page)).lifted)).toBeGreaterThanOrEqual(1)
+    // 版面在生成後還會位移（材料表、下一步列載入），所以每次輪詢都重新量座標並重新移動滑鼠；
+    // 移動是冪等的，直到懸停層真的回報有浮起的格子為止（不依賴固定等待時間）。
+    const overlay = page.getByTestId('pattern-overlay')
+    await overlay.scrollIntoViewIfNeeded()
+    await expect
+      .poll(
+        async () => {
+          const box = await overlay.boundingBox()
+          if (!box) return 0
+          const cell = box.width / 52
+          await page.mouse.move(box.x + 5 * cell, box.y + 5 * cell)
+          await page.mouse.move(box.x + 26.5 * cell, box.y + 26.5 * cell, { steps: 4 })
+          return Number((await overlayData(page)).lifted)
+        },
+        { timeout: 15_000, intervals: [100, 250, 500] },
+      )
+      .toBeGreaterThanOrEqual(1)
     await expect(page.getByTestId('hover-readout')).toContainText(/第 27 行第 27 列：\S+/)
-    await page.waitForTimeout(300)
   }
   await shot(page, project, '3-editor', project === 'mobile-390')
 
