@@ -22,6 +22,25 @@
 - 想要手工精修：頁面上「定製服務」有參考價與聯絡方式（目前是 GitHub 留言，正式聯絡方式待公佈）。
 - 自己架站：`pnpm install && pnpm run web:build`，把 `apps/web/dist` 放到任何靜態主機（Cloudflare Pages 設定見 `docs/PRODUCT_LAUNCH.md`）。
 
+## 安裝 / Install（三種方式，任選一種）
+
+完整說明、複製按鈕、給 AI 的提示詞與常見問題在官網的「下載安裝」頁（`apps/web/download.html`，Pages 開啟後為 <https://ya-mic.github.io/ymzz-bead-atlas/download.html>）。三種方式都會把插件裝進 DeepSeek Harness（DSH），裝好後在 DSH **左邊欄**點「Bead Atlas」。
+
+1. **打包好的軟體（Windows）**：[BeadAtlas-Setup-win-x64.exe](https://github.com/Ya-MiC/ymzz-bead-atlas/releases/latest/download/BeadAtlas-Setup-win-x64.exe)（每使用者安裝、不需管理員；內含 DSH、Node.js、Python、Pillow；第一次啟動需連網一次）。也有[免安裝版 zip](https://github.com/Ya-MiC/ymzz-bead-atlas/releases/latest/download/BeadAtlas-portable-win-x64.zip) 與 [SHA256SUMS](https://github.com/Ya-MiC/ymzz-bead-atlas/releases/latest/download/SHA256SUMS)。第一個含安裝程式的 Release 發佈後連結才有效；安裝程式尚未做程式碼簽章。
+2. **一行命令**（需要 Node.js 24.9+；校驗 SHA-512、不需管理員、可 `--uninstall`）：
+   ```powershell
+   irm https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.ps1 | iex
+   ```
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.sh | sh
+   ```
+3. **npm / pnpm 一行**（之後 `npx -y @deepseek-ai/dsh@0.2.2-rc.5 web` 啟動）：
+   ```sh
+   npx -y @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @ymzz/bead-atlas
+   pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @ymzz/bead-atlas
+   ```
+   只跑 `npm i -g @ymzz/bead-atlas` 不會出現在 DSH 裡：DSH 只載入它自己 profile 裡的插件。
+
 <a id="license"></a>
 
 ## 授權 / License
@@ -125,7 +144,7 @@ python scripts/convert.py "圖片路徑" --output "輸出資料夾" --preset "�
 
 ### 8.1 需要的環境
 
-1. DSH 0.2.2-rc.5 以上、0.3 以下（`npm install -g @deepseek-ai/dsh`），以及 `PATH` 上可用的 `pnpm`（DSH 安裝插件時會呼叫它）。
+1. DSH 0.2.2-rc.5 以上、0.3 以下（`npm install -g @deepseek-ai/dsh`）。DSH 0.2.2-rc.5 安裝插件時用它自帶的 pnpm（2026-12-02 在沒有 pnpm 的乾淨容器實測），`PATH` 上不需要另外裝 pnpm。
 2. Node 24.9 以上（DSH 本身的要求）。
 3. Python 3.10 以上，以及 Pillow 12.1 以上（建議直接 `python -m pip install -r requirements.txt`，會裝 13.0.0）。插件不會替你安裝 Python 或 Pillow。
 
