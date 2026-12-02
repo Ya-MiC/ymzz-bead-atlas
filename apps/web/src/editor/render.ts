@@ -59,18 +59,3 @@ export function drawDirty(ctx: Ctx2D, dirty: Iterable<number>, cells: ReadonlyAr
   }
   return n
 }
-
-/** 懸停框：清掉上一個框所在格、畫新框；回傳新 index。 */
-export function drawHover(ctx: Ctx2D, prev: number, next: number, view: GridView, theme: Theme): number {
-  if (prev >= 0) {
-    const r = cellRect(prev, view)
-    ctx.clearRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2)
-  }
-  if (next >= 0) {
-    const r = cellRect(next, view)
-    ctx.strokeStyle = theme.hover
-    ctx.lineWidth = 2
-    ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2)
-  }
-  return next
-}
