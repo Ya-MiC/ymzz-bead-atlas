@@ -179,13 +179,17 @@ export function resizeLanczosRgba(src: RgbaBuffer, outW: number, outH: number): 
 }
 
 /** convert.py 的網格尺寸規則：只給寬就依比例算高；都不給時寬 48。 */
-export function gridSize(srcW: number, srcH: number, width = 0, height = 0): { width: number; height: number } {
+export const GRID_PARITY_MAX = 300
+/** 網頁版允許的最大邊長（超過 300 的部分沒有 Python 對照，見 docs/BEAD_SIZES.md）。 */
+export const GRID_LARGE_MAX = 2048
+
+export function gridSize(srcW: number, srcH: number, width = 0, height = 0, maxSide: number = GRID_PARITY_MAX): { width: number; height: number } {
   let w: number, h: number
   if (width && height) [w, h] = [width, height]
   else if (width) [w, h] = [width, Math.max(1, pyRound((srcH * width) / srcW))]
   else if (height) [w, h] = [Math.max(1, pyRound((srcW * height) / srcH)), height]
   else [w, h] = [48, Math.max(1, pyRound((srcH * 48) / srcW))]
-  if (w < 1 || w > 300 || h < 1 || h > 300) throw new Error('網格寬高必須各在 1 與 300 格之間')
+  if (w < 1 || w > maxSide || h < 1 || h > maxSide) throw new Error(`網格寬高必須各在 1 與 ${maxSide} 格之間`)
   return { width: w, height: h }
 }
 

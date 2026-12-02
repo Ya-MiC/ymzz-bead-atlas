@@ -89,12 +89,12 @@
     "gridWidth": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 300
+      "maximum": 2048
     },
     "gridHeight": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 300
+      "maximum": 2048
     },
     "cells": {
       "type": "array",

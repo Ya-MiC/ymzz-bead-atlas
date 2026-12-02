@@ -11,7 +11,8 @@ export type CellCode = string | null
 
 export const PROJECT_SCHEMA_VERSION = 1 as const
 export const GRID_MIN = 1
-export const GRID_MAX = 300
+/** 領域模型的上限。Python 引擎仍是 300；網頁版放寬到 2048（見 docs/BEAD_SIZES.md）。 */
+export const GRID_MAX = 2048
 
 export type BeadShape = 'cylinder' | 'square' | 'other'
 

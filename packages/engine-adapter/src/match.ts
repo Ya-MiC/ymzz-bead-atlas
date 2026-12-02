@@ -141,3 +141,110 @@ export function matchImage(image: RgbaImage, palette: EngineColor[], options: Ma
     },
   }
 }
+
+export interface LargeMatchResult {
+  width: number
+  height: number
+  cells: Array<string | null>
+  materials: Array<{ code: string; count: number; referenceHex: string }>
+  metrics: { totalBeads: number; emptyCells: number; usedColors: number; meanDeltaE00?: number; maxDeltaE00?: number }
+}
+
+/**
+ * 大圖路徑（網格 > 300×300，沒有 Python 對照）：不建立逐像素陣列，只對「不重複的顏色」算 CIEDE2000。
+ * 結果規則與 matchImage 相同（候選色選擇、同分順序、透明處理），測試逐格比對 matchImage。
+ * 4,194,304 格時記憶體約是 matchImage 的 1/6。
+ */
+export function matchImageLarge(image: RgbaImage, palette: EngineColor[], options: MatchOptions): LargeMatchResult {
+  const { data, width, height } = image
+  if (data.length !== width * height * 4) throw new Error('RGBA 資料長度與尺寸不符')
+  const prepared = prepare(palette)
+  const total = width * height
+  const background = options.background
+  // 每格 → 合成後的 24 位元顏色；-1 = 透明空格
+  const keys = new Int32Array(total)
+  let placed = 0
+  for (let i = 0, j = 0; i < total; i++, j += 4) {
+    const alpha = data[j + 3]!
+    if (alpha < ALPHA_THRESHOLD) {
+      keys[i] = -1
+      continue
+    }
+    let r = data[j]!
+    let g = data[j + 1]!
+    let b = data[j + 2]!
+    if (alpha < 255) {
+      r = roundHalfEven((r * alpha + background[0] * (255 - alpha)) / 255)
+      g = roundHalfEven((g * alpha + background[1] * (255 - alpha)) / 255)
+      b = roundHalfEven((b * alpha + background[2] * (255 - alpha)) / 255)
+    }
+    keys[i] = (r << 16) | (g << 8) | b
+    placed++
+  }
+  if (placed === 0) throw new Error('圖片所有格都是透明，無法生成圖紙')
+  options.signal?.throwIfAborted()
+
+  // 1) 不重複顏色 → 出現次數（保留首次出現順序）
+  const uniqueCount = new Map<number, number>()
+  for (let i = 0; i < total; i++) {
+    const k = keys[i]!
+    if (k < 0) continue
+    uniqueCount.set(k, (uniqueCount.get(k) ?? 0) + 1)
+    if ((i & 0x3ffff) === 0) options.signal?.throwIfAborted()
+  }
+  const rgbOf = (k: number): Rgb => [(k >> 16) & 255, (k >> 8) & 255, k & 255]
+
+  // 2) 與 chooseCandidates 相同：每個顏色在全色卡找最近色，統計各色號被選次數
+  let candidates = prepared
+  if (options.maxColors > 0 && options.maxColors < prepared.length) {
+    const counter = new Map<string, number>()
+    for (const [k, n] of uniqueCount) {
+      const code = nearest(rgbOf(k), prepared).entry.code
+      counter.set(code, (counter.get(code) ?? 0) + n)
+    }
+    const lookup = new Map(prepared.map((e) => [e.code, e]))
+    const chosen = [...counter.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, options.maxColors)
+      .map(([code]) => lookup.get(code))
+      .filter((e): e is PreparedColor => e !== undefined)
+    candidates = chosen.length ? chosen : prepared.slice(0, options.maxColors)
+  }
+  options.signal?.throwIfAborted()
+
+  // 3) 在候選色裡配對
+  const hit = new Map<number, { entry: PreparedColor; delta: number }>()
+  for (const k of uniqueCount.keys()) hit.set(k, nearest(rgbOf(k), candidates))
+  const cells: Array<string | null> = new Array(total)
+  const counter = new Map<string, number>()
+  let sum = 0
+  let max = -Infinity
+  for (const [k, n] of uniqueCount) {
+    const h = hit.get(k)!
+    counter.set(h.entry.code, (counter.get(h.entry.code) ?? 0) + n)
+    max = Math.max(max, h.delta)
+  }
+  // 逐格加總（與 matchImage 的加總順序一致，浮點結果相同）
+  for (let i = 0; i < total; i++) {
+    const k = keys[i]!
+    if (k < 0) {
+      cells[i] = null
+      continue
+    }
+    const h = hit.get(k)!
+    cells[i] = h.entry.code
+    sum += h.delta
+    if ((i & 0x3ffff) === 0) options.signal?.throwIfAborted()
+  }
+  const lookup = new Map(prepared.map((e) => [e.code, e]))
+  const materials = [...counter.entries()]
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .map(([code, count]) => ({ code, count, referenceHex: rgbToHex(lookup.get(code)!.rgb) }))
+  return {
+    width,
+    height,
+    cells,
+    materials,
+    metrics: { totalBeads: placed, emptyCells: total - placed, usedColors: counter.size, meanDeltaE00: sum / placed, maxDeltaE00: max },
+  }
+}

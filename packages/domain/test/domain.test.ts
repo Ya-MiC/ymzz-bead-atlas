@@ -55,7 +55,7 @@ const invalid: Mutation[] = [
   ['bad createdAt', (p) => (p.createdAt = '2026-11-30')],
   ['no groups', (p) => (p.partGroups = [])],
   ['empty-string cell', (p) => (p.partGroups[0].cells[0] = '')],
-  ['grid too wide', (p) => (p.partGroups[0].gridWidth = 301)],
+  ['grid too wide', (p) => (p.partGroups[0].gridWidth = 2049)],
   ['non-integer grid', (p) => (p.partGroups[0].gridHeight = 1.5)],
   ['diameter zero', (p) => (p.partGroups[0].material.beadDiameterMm = 0)],
   ['diameter > 20', (p) => (p.partGroups[0].material.beadDiameterMm = 25)],
