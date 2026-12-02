@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -49,6 +52,8 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm run build
+      # npm 套件體檢：白名單、必要檔案、大小預算
+      - run: pnpm run pack:check
       - run: pnpm run typecheck:packages
       - run: pnpm run test:packages
       - run: pnpm run typecheck:web
@@ -72,6 +77,14 @@ jobs:
       - run: pnpm run web:e2e
         env:
           CI: "true"
+      # 2048×2048 的幀率與耗時（test-results/perf/hover-2048.json）每次都留存，方便看趨勢
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-2048
+          path: test-results/perf
+          if-no-files-found: ignore
+          retention-days: 30
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
