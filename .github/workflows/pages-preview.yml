@@ -25,7 +25,7 @@ jobs:
       - run: pnpm run web:build
         env:
           GITHUB_PAGES: "true"
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/dist
   deploy:
