@@ -62,14 +62,16 @@ jobs:
           $app = Join-Path $env:LOCALAPPDATA 'Programs\BeadAtlas'
           & "$app\node\node.exe" "$app\app\dsh-runtime\node_modules\@deepseek-ai\dsh\lib\bin.js" --version
           & "$app\python\python.exe" -c "import sys, PIL; print(sys.version, 'Pillow', PIL.__version__)"
-          # Start-Process cannot run a .cmd with redirects (UseShellExecute=false). Call cmd.exe,
-          # pass the launcher as its own argument (Start-Process quotes the space in the path),
-          # and let PowerShell redirect output — no cmd-style > inside /c, which 5.1/cmd strip.
+          # Start-Process cannot run a .cmd with redirects (UseShellExecute=false). cmd /c also
+          # strips quotes around a path with a space, so a helper .cmd *without* spaces calls the
+          # real launcher; PowerShell redirects stdout/stderr of that cmd.exe.
           $launcher = Join-Path $app 'Bead Atlas.cmd'
           if (-not (Test-Path -LiteralPath $launcher)) { throw "launcher missing: $launcher" }
+          $helper = Join-Path $env:RUNNER_TEMP 'start-bead-atlas.cmd'
           $log = Join-Path $env:RUNNER_TEMP 'web.log'
           $err = Join-Path $env:RUNNER_TEMP 'web.err.log'
-          $p = Start-Process -FilePath cmd.exe -ArgumentList @('/c', $launcher, '--no-open', '--port', '3196') -WorkingDirectory $app -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden
+          Set-Content -LiteralPath $helper -Encoding ASCII -Value "@echo off`r`ncall `"$launcher`" --no-open --port 3196`r`n"
+          $p = Start-Process -FilePath cmd.exe -ArgumentList @('/c', $helper) -WorkingDirectory $app -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden
           if (-not $p) { throw 'failed to start Bead Atlas.cmd' }
           $ok = $false
           for ($i = 0; $i -lt 180; $i++) {
