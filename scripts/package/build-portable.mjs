@@ -108,10 +108,13 @@ if (isWin) {
 const runtime = join(out, 'app', 'dsh-runtime')
 mkdirSync(runtime, { recursive: true })
 writeFileSync(join(runtime, 'package.json'), JSON.stringify({ name: 'bead-atlas-dsh-runtime', private: true }, null, 2) + '\n')
-log(`npm install @deepseek-ai/dsh@${pins.dsh}`)
-run(nodeExe, [npmCli, 'install', '--prefix', runtime, `@deepseek-ai/dsh@${pins.dsh}`, '--omit=dev', '--no-audit', '--no-fund', '--loglevel=error'], { env })
+log(`npm install @deepseek-ai/dsh@${pins.dsh} pnpm@${pins.pnpm}`)
+run(nodeExe, [npmCli, 'install', '--prefix', runtime, `@deepseek-ai/dsh@${pins.dsh}`, `pnpm@${pins.pnpm}`, '--omit=dev', '--no-audit', '--no-fund', '--loglevel=error'], { env })
 const dshBin = join(runtime, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 if (!existsSync(dshBin)) fail('dsh did not install (lib/bin.js missing)')
+// DSH shells out to `pnpm` from PATH to add plugins, so the app carries its own (launchers put it on PATH).
+if (!existsSync(join(runtime, 'node_modules', '.bin', isWin ? 'pnpm.cmd' : 'pnpm'))) fail('pnpm did not install (node_modules/.bin/pnpm missing)')
+manifest.components.pnpm = { version: pins.pnpm, license: 'MIT (app/dsh-runtime/node_modules/pnpm)' }
 manifest.components.dsh = { version: pins.dsh, license: 'MIT (app/dsh-runtime/node_modules/@deepseek-ai/dsh)' }
 
 // 4. Plugin tarball
@@ -129,7 +132,7 @@ if (isWin) {
     'setlocal',
     'rem Beads, Yours for DeepSeek Harness - launcher. Data lives in %LOCALAPPDATA%\\BeadAtlas (not in this folder).',
     'set "APPDIR=%~dp0"',
-    'set "PATH=%APPDIR%node;%APPDIR%python;%PATH%"',
+    'set "PATH=%APPDIR%node;%APPDIR%python;%APPDIR%app\\dsh-runtime\\node_modules\\.bin;%PATH%"',
     'if not defined BEAD_ATLAS_DSH_HOME set "BEAD_ATLAS_DSH_HOME=%LOCALAPPDATA%\\BeadAtlas\\dsh-home"',
     'set "DSH_HOME=%BEAD_ATLAS_DSH_HOME%"',
     `set "MARKER=%DSH_HOME%\\bead-atlas-${pluginPkg.version}.installed"`,
@@ -150,7 +153,7 @@ if (isWin) {
     '# Beads, Yours for DeepSeek Harness - launcher. Data lives in ${XDG_DATA_HOME:-~/.local/share}/BeadAtlas.',
     'set -eu',
     'APPDIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)',
-    'PATH="$APPDIR/node/bin:$PATH"; export PATH',
+    'PATH="$APPDIR/node/bin:$APPDIR/app/dsh-runtime/node_modules/.bin:$PATH"; export PATH',
     'DSH_HOME=${BEAD_ATLAS_DSH_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/BeadAtlas/dsh-home}; export DSH_HOME',
     `MARKER="$DSH_HOME/bead-atlas-${pluginPkg.version}.installed"`,
     'if [ ! -f "$MARKER" ]; then',

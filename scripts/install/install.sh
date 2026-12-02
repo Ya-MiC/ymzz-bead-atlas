@@ -11,6 +11,8 @@
 #      BEAD_ATLAS_SHA512 when you pin one), and refuses to continue on mismatch;
 #   4. uses an existing `dsh` on PATH, or installs DeepSeek Harness (@deepseek-ai/dsh)
 #      into a private folder in your home directory (no sudo / admin);
+#      DSH calls `pnpm` from PATH, so if pnpm is missing it is installed into the same private
+#      folder (npm install pnpm, user folder, no sudo; never touches a global pnpm);
 #   5. runs `dsh plugin --profile web add @ymzz/bead-atlas@<version>` and checks that the
 #      profile lockfile records the same SHA-512;
 #   6. writes a launcher `bead-atlas` that runs `dsh web` (the plugin is in DSH's left sidebar).
@@ -20,6 +22,7 @@
 #   BEAD_ATLAS_VERSION      plugin version or dist-tag (default: latest)
 #   BEAD_ATLAS_SHA512       expected integrity, e.g. sha512-AbC...== (optional pin)
 #   BEAD_ATLAS_DSH_VERSION  DSH version when DSH must be installed (default: 0.2.2-rc.5)
+#   BEAD_ATLAS_PNPM_VERSION pnpm version when pnpm must be installed (default: 11.28.5)
 #   BEAD_ATLAS_PROFILE      DSH profile (default: web)
 #   BEAD_ATLAS_HOME         install folder (default: ${XDG_DATA_HOME:-~/.local/share}/ymzz-bead-atlas)
 #   BEAD_ATLAS_REGISTRY     npm registry (default: https://registry.npmjs.org/)
@@ -31,6 +34,7 @@ main() {
 PKG='@ymzz/bead-atlas'
 VERSION_SPEC=${BEAD_ATLAS_VERSION:-latest}
 DSH_VERSION=${BEAD_ATLAS_DSH_VERSION:-0.2.2-rc.5}
+PNPM_VERSION=${BEAD_ATLAS_PNPM_VERSION:-11.28.5}
 PROFILE=${BEAD_ATLAS_PROFILE:-web}
 DATA_HOME=${XDG_DATA_HOME:-${HOME:?HOME is not set}/.local/share}
 PREFIX=${BEAD_ATLAS_HOME:-$DATA_HOME/ymzz-bead-atlas}
@@ -75,6 +79,7 @@ find_dsh() {
 if [ "$MODE" = uninstall ]; then
   step "Uninstalling $PKG from DSH profile '$PROFILE'"
   find_dsh
+  if [ -d "$PREFIX/tools/node_modules/.bin" ]; then PATH="$PREFIX/tools/node_modules/.bin:$PATH"; export PATH; fi
   if [ -n "$DSH" ]; then
     "$DSH" plugin --profile "$PROFILE" remove "$PKG" </dev/null || say "(plugin was not installed in profile '$PROFILE')"
   else
@@ -136,6 +141,21 @@ if [ -z "$DSH" ]; then
 fi
 say "dsh: $DSH ($("$DSH" --version 2>/dev/null || echo 'version unknown'))"
 
+step "Making sure pnpm is available (DSH runs it to install plugins)"
+if command -v pnpm >/dev/null 2>&1; then
+  say "pnpm on PATH: $(pnpm --version 2>/dev/null || echo 'version unknown')"
+else
+  say "pnpm not found; installing pnpm@$PNPM_VERSION into $PREFIX/tools (no admin rights needed)"
+  mkdir -p "$PREFIX/tools"
+  [ -f "$PREFIX/tools/package.json" ] || printf '{ "name": "bead-atlas-tools", "private": true }\n' > "$PREFIX/tools/package.json"
+  npm install --prefix "$PREFIX/tools" "pnpm@$PNPM_VERSION" \
+    --registry "$REGISTRY" --no-fund --no-audit --loglevel=error >/dev/null </dev/null || die "installing pnpm failed."
+  PATH="$PREFIX/tools/node_modules/.bin:$PATH"
+  export PATH
+  command -v pnpm >/dev/null 2>&1 || die "pnpm installed but is not runnable."
+  say "pnpm: $(pnpm --version)"
+fi
+
 step "Adding the plugin to DSH profile '$PROFILE'"
 "$DSH" plugin --profile "$PROFILE" add "$PKG@$VERSION" </dev/null || die "dsh plugin add failed."
 
@@ -155,6 +175,8 @@ mkdir -p "$PREFIX/bin"
 cat > "$PREFIX/bin/bead-atlas" <<LAUNCH
 #!/bin/sh
 # Starts DeepSeek Harness with the Beads, Yours plugin (profile: $PROFILE).
+# DSH runs pnpm when plugins change; use the private copy if the installer had to add one.
+[ -d "$PREFIX/tools/node_modules/.bin" ] && PATH="$PREFIX/tools/node_modules/.bin:\$PATH" && export PATH
 exec "$DSH" web "\$@"
 LAUNCH
 chmod 755 "$PREFIX/bin/bead-atlas"

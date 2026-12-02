@@ -1,6 +1,7 @@
 {
   "$comment": "Pinned third-party downloads for the packaged app. Each sha256 was read from the publisher on 2026-12-02 (nodejs.org SHASUMS256.txt, python.org release API, PyPI JSON). The build also re-checks Node against the live SHASUMS256.txt.",
   "dsh": "0.2.2-rc.5",
+  "pnpm": "11.28.5",
   "node": {
     "version": "24.22.1",
     "win-x64": { "file": "node-v24.22.1-win-x64.zip", "sha256": "d2046d28c2c3dcd211ac5145c0bf30e2047ef9dfb306693c8c6e2eccd8b95fa5" },

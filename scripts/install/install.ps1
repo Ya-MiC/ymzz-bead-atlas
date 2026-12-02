@@ -12,9 +12,11 @@ What it does (nothing else):
      when you pin one), and stops on mismatch;
   4. uses an existing `dsh` on PATH, or installs DeepSeek Harness (@deepseek-ai/dsh) into
      %LOCALAPPDATA%\ymzz-bead-atlas (no administrator rights);
-  5. runs `dsh plugin --profile web add @ymzz/bead-atlas@<version>` and checks that the profile
+  5. makes sure `pnpm` is on PATH (DSH runs it to install plugins): uses yours, or installs pnpm into
+     the same private folder with npm (no administrator rights, never touches a global pnpm);
+  6. runs `dsh plugin --profile web add @ymzz/bead-atlas@<version>` and checks that the profile
      lockfile records the same SHA-512;
-  6. writes a launcher `bead-atlas.cmd` that runs `dsh web` (the plugin is in DSH's left sidebar).
+  7. writes a launcher `bead-atlas.cmd` that runs `dsh web` (the plugin is in DSH's left sidebar).
 It reports Python / Pillow status but does not install them.
 
 Environment overrides: BEAD_ATLAS_VERSION (default latest), BEAD_ATLAS_SHA512, BEAD_ATLAS_DSH_VERSION
@@ -36,6 +38,7 @@ function Install-BeadAtlas {
     $pkg = '@ymzz/bead-atlas'
     $versionSpec = if ($env:BEAD_ATLAS_VERSION) { $env:BEAD_ATLAS_VERSION } else { 'latest' }
     $dshVersion = if ($env:BEAD_ATLAS_DSH_VERSION) { $env:BEAD_ATLAS_DSH_VERSION } else { '0.2.2-rc.5' }
+    $pnpmVersion = if ($env:BEAD_ATLAS_PNPM_VERSION) { $env:BEAD_ATLAS_PNPM_VERSION } else { '11.28.5' }
     $dshProfile = if ($env:BEAD_ATLAS_PROFILE) { $env:BEAD_ATLAS_PROFILE } else { 'web' }
     $registry = if ($env:BEAD_ATLAS_REGISTRY) { $env:BEAD_ATLAS_REGISTRY } else { 'https://registry.npmjs.org/' }
     $onWindows = [System.IO.Path]::DirectorySeparatorChar -eq '\'
@@ -50,10 +53,23 @@ function Install-BeadAtlas {
     }
     $runtimeDir = Join-Path $prefix 'dsh-runtime'
     $binDir = Join-Path $prefix 'bin'
+    $toolsDir = Join-Path $prefix 'tools'
+    $toolsBin = Join-Path $toolsDir 'node_modules/.bin'
     $privateDsh = Join-Path $runtimeDir ('node_modules/.bin/' + $(if ($onWindows) { 'dsh.cmd' } else { 'dsh' }))
 
     function Write-Step([string]$Text) { Write-Host ''; Write-Host "==> $Text" -ForegroundColor Cyan }
     function Exit-Install([string]$Text) { throw "[bead-atlas] $Text" }
+    # Windows PowerShell 5.1 turns anything a native program writes to stderr (npm/pnpm warnings) into a
+    # terminating error under $ErrorActionPreference = 'Stop'. Run native programs with 'Continue' and
+    # check $LASTEXITCODE ourselves.
+    function Invoke-Native([scriptblock]$Block) {
+        $saved = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try { & $Block } finally { $ErrorActionPreference = $saved }
+    }
+    function Use-PrivatePnpm {
+        if (Test-Path -LiteralPath $toolsBin) { $env:PATH = $toolsBin + [System.IO.Path]::PathSeparator + $env:PATH }
+    }
 
     if ($dshProfile -notmatch '^[A-Za-z0-9._-]+$') { Exit-Install 'BEAD_ATLAS_PROFILE must be letters, digits, dot, dash or underscore.' }
 
@@ -78,7 +94,8 @@ function Install-BeadAtlas {
         Write-Step "Uninstalling $pkg from DSH profile '$dshProfile'"
         $dsh = Find-Dsh
         if ($dsh) {
-            & $dsh plugin --profile $dshProfile remove $pkg
+            Use-PrivatePnpm
+            Invoke-Native { & $dsh plugin --profile $dshProfile remove $pkg }
             if ($LASTEXITCODE -ne 0) { Write-Host "(plugin was not installed in profile '$dshProfile')" }
         } else {
             Write-Host 'dsh not found; nothing to remove from a profile.'
@@ -105,10 +122,10 @@ function Install-BeadAtlas {
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
         Write-Step "Resolving $pkg@$versionSpec on $registry"
-        $version = (& $npm view "$pkg@$versionSpec" version --registry $registry 2>$null | Select-Object -Last 1)
+        $version = (Invoke-Native { & $npm view "$pkg@$versionSpec" version --registry $registry 2>$null } | Select-Object -Last 1)
         if ($version) { $version = $version.Trim().Trim("'", '"') }
         if (-not $version -or $version -notmatch '^[0-9A-Za-z.+-]+$') { Exit-Install "Could not resolve $pkg@$versionSpec (network or registry problem)." }
-        $integrity = (& $npm view "$pkg@$version" dist.integrity --registry $registry 2>$null | Select-Object -Last 1)
+        $integrity = (Invoke-Native { & $npm view "$pkg@$version" dist.integrity --registry $registry 2>$null } | Select-Object -Last 1)
         if ($integrity) { $integrity = $integrity.Trim().Trim("'", '"') }
         if (-not $integrity -or -not $integrity.StartsWith('sha512-')) { Exit-Install "Registry returned no sha512 integrity for $pkg@$version." }
         Write-Host "version   $version"
@@ -117,7 +134,7 @@ function Install-BeadAtlas {
 
         Write-Step 'Downloading and verifying the tarball'
         Push-Location -LiteralPath $tmp
-        try { & $npm pack "$pkg@$version" --registry $registry --silent | Out-Null } finally { Pop-Location }
+        try { Invoke-Native { & $npm pack "$pkg@$version" --registry $registry --silent | Out-Null } } finally { Pop-Location }
         if ($LASTEXITCODE -ne 0) { Exit-Install 'Download failed.' }
         $tgz = Get-ChildItem -LiteralPath $tmp -Filter '*.tgz' | Select-Object -First 1
         if (-not $tgz) { Exit-Install 'Download produced no tarball.' }
@@ -136,15 +153,30 @@ function Install-BeadAtlas {
         New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
         $manifest = Join-Path $runtimeDir 'package.json'
         if (-not (Test-Path -LiteralPath $manifest)) { Set-Content -LiteralPath $manifest -Value '{ "name": "bead-atlas-dsh-runtime", "private": true }' -Encoding ASCII }
-        & $npm install --prefix $runtimeDir "@deepseek-ai/dsh@$dshVersion" --registry $registry --no-fund --no-audit --loglevel=error | Out-Null
+        Invoke-Native { & $npm install --prefix $runtimeDir "@deepseek-ai/dsh@$dshVersion" --registry $registry --no-fund --no-audit --loglevel=error | Out-Null }
         if ($LASTEXITCODE -ne 0) { Exit-Install 'Installing DSH failed.' }
         $dsh = $privateDsh
         if (-not (Test-Path -LiteralPath $dsh)) { Exit-Install 'DSH installed but its dsh command is missing.' }
     }
-    Write-Host "dsh: $dsh ($((& $dsh --version) -join ' '))"
+    Write-Host "dsh: $dsh ($((Invoke-Native { & $dsh --version }) -join ' '))"
+
+    Write-Step 'Making sure pnpm is available (DSH runs it to install plugins)'
+    $pnpmCmd = Get-Command -Name $(if ($onWindows) { 'pnpm.cmd' } else { 'pnpm' }) -ErrorAction SilentlyContinue
+    if ($pnpmCmd) {
+        Write-Host "pnpm on PATH: $($pnpmCmd.Source)"
+    } else {
+        Write-Host "pnpm not found; installing pnpm@$pnpmVersion into $toolsDir (no administrator rights needed)"
+        New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
+        $toolsManifest = Join-Path $toolsDir 'package.json'
+        if (-not (Test-Path -LiteralPath $toolsManifest)) { Set-Content -LiteralPath $toolsManifest -Value '{ "name": "bead-atlas-tools", "private": true }' -Encoding ASCII }
+        Invoke-Native { & $npm install --prefix $toolsDir "pnpm@$pnpmVersion" --registry $registry --no-fund --no-audit --loglevel=error | Out-Null }
+        if ($LASTEXITCODE -ne 0) { Exit-Install 'Installing pnpm failed.' }
+        Use-PrivatePnpm
+        if (-not (Get-Command -Name $(if ($onWindows) { 'pnpm.cmd' } else { 'pnpm' }) -ErrorAction SilentlyContinue)) { Exit-Install 'pnpm installed but is not runnable.' }
+    }
 
     Write-Step "Adding the plugin to DSH profile '$dshProfile'"
-    & $dsh plugin --profile $dshProfile add "$pkg@$version"
+    Invoke-Native { & $dsh plugin --profile $dshProfile add "$pkg@$version" }
     if ($LASTEXITCODE -ne 0) { Exit-Install 'dsh plugin add failed.' }
 
     $dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $userHome '.dsh' }
@@ -162,10 +194,10 @@ function Install-BeadAtlas {
     New-Item -ItemType Directory -Force -Path $binDir | Out-Null
     if ($onWindows) {
         $launcher = Join-Path $binDir 'bead-atlas.cmd'
-        Set-Content -LiteralPath $launcher -Encoding ASCII -Value @("@echo off", "rem Starts DeepSeek Harness with the Beads, Yours plugin (profile: $dshProfile).", "`"$dsh`" web %*")
+        Set-Content -LiteralPath $launcher -Encoding ASCII -Value @("@echo off", "rem Starts DeepSeek Harness with the Beads, Yours plugin (profile: $dshProfile).", "if exist `"$toolsBin`" set `"PATH=$toolsBin;%PATH%`"", "`"$dsh`" web %*")
     } else {
         $launcher = Join-Path $binDir 'bead-atlas'
-        Set-Content -LiteralPath $launcher -Encoding ASCII -Value @('#!/bin/sh', "exec `"$dsh`" web `"`$@`"")
+        Set-Content -LiteralPath $launcher -Encoding ASCII -Value @('#!/bin/sh', "[ -d `"$toolsBin`" ] && PATH=`"${toolsBin}:`$PATH`" && export PATH", "exec `"$dsh`" web `"`$@`"")
         & chmod 755 $launcher
     }
 
