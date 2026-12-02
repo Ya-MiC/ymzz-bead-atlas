@@ -1,0 +1,92 @@
+name: package-windows
+# 建置「打包版」：Windows 安裝程式（每使用者安裝、不需管理員）與可攜版 zip。
+# 內含官方 Node.js、官方 Python 嵌入版＋Pillow、DeepSeek Harness（@deepseek-ai/dsh）與本倉庫的插件包；
+# 所有下載都比對 scripts/package/pins.json 裡的 sha256。安裝程式沒有程式碼簽章。
+# 由 release.yml 在推 v* 標籤時呼叫；也可以手動執行（只產生 artifact，不發佈）。
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/package/**"
+      - ".github/workflows/package-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run pack:check
+      - name: Pack plugin tarball
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\pack" | Out-Null
+          npm pack --ignore-scripts --pack-destination "$env:RUNNER_TEMP\pack"
+      - name: Build portable folder
+        shell: pwsh
+        run: |
+          $tgz = Get-ChildItem "$env:RUNNER_TEMP\pack\*.tgz" | Select-Object -First 1
+          node scripts/package/build-portable.mjs --target win-x64 --plugin $tgz.FullName --out "$env:RUNNER_TEMP\stage\BeadAtlas" --cache "$env:RUNNER_TEMP\dl"
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\out" | Out-Null
+          tar -a -c -f "$env:RUNNER_TEMP\out\BeadAtlas-portable-win-x64.zip" -C "$env:RUNNER_TEMP\stage" BeadAtlas
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          $version = node -p "require('./package.json').version"
+          & $iscc "/DAppVersion=$version" "/DStageDir=$env:RUNNER_TEMP\stage\BeadAtlas" "/DOutDir=$env:RUNNER_TEMP\out" scripts\package\windows\bead-atlas.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+      - name: Smoke test - silent install, first start, sidebar registration, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process "$env:RUNNER_TEMP\out\BeadAtlas-Setup-win-x64.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER' -Wait
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\BeadAtlas'
+          & "$app\node\node.exe" "$app\app\dsh-runtime\node_modules\@deepseek-ai\dsh\lib\bin.js" --version
+          & "$app\python\python.exe" -c "import sys, PIL; print(sys.version, 'Pillow', PIL.__version__)"
+          $log = "$env:RUNNER_TEMP\web.log"
+          $p = Start-Process cmd.exe -ArgumentList '/c', "`"$app\Bead Atlas.cmd`" --no-open --port 3196 > `"$log`" 2>&1" -PassThru -WindowStyle Hidden
+          $ok = $false
+          for ($i = 0; $i -lt 180; $i++) { Start-Sleep 1; if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'http://127.0.0.1:3196' -Quiet)) { $ok = $true; break } }
+          (Get-Content $log -Tail 20) -replace 'token=[A-Za-z0-9._-]+', 'token=<redacted>'
+          if (-not $ok) { throw 'dsh web did not start' }
+          $profileJson = Get-Content -Raw "$env:LOCALAPPDATA\BeadAtlas\dsh-home\profiles\web\package.json"
+          if ($profileJson -notmatch '@ymzz/bead-atlas') { throw 'plugin not registered in the DSH profile' }
+          $env:DSH_HOME = "$env:LOCALAPPDATA\BeadAtlas\dsh-home"
+          $dump = & "$app\node\node.exe" "$app\app\dsh-runtime\node_modules\@deepseek-ai\dsh\lib\bin.js" --profile web --dump-config 2>&1 | Out-String
+          if ($dump -notmatch 'id: bead-atlas') { throw 'bead-atlas missing from the composed profile' }
+          Write-Output 'plugin registered: OK'
+          taskkill /PID $p.Id /T /F | Out-Null
+          Start-Sleep 3
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Start-Sleep 3
+          if (Test-Path "$app\node") { throw 'uninstall left files behind' }
+          Write-Output 'uninstall: OK'
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem "$env:RUNNER_TEMP\out" -File | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Tee-Object "$env:RUNNER_TEMP\out\SHA256SUMS-windows.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-package
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 14
