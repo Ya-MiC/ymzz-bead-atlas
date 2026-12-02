@@ -284,7 +284,7 @@ export function App() {
             <div className="panel-head">
               <input
                 className="title-input"
-                aria-label="作品名称"
+                aria-label={t('editor.title')}
                 maxLength={80}
                 value={title}
                 onChange={(e) => {

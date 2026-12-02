@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PatternCanvas, type CellPointerEvent, type ViewApi, type ViewInfo } from '../../editor/PatternCanvas.tsx'
 import type { HistoryState, PatternEditor, Tool } from '../../editor/editor.ts'
+import { makeT, useLocale } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/messages.ts'
 
 export interface PaletteEntry {
   code: string
@@ -17,13 +19,16 @@ interface Props {
   onRevision?: (revision: number) => void
 }
 
-const TOOLS: Array<{ id: Tool; label: string; key: string }> = [
-  { id: 'brush', label: '画笔', key: 'B' },
-  { id: 'eraser', label: '橡皮', key: 'E' },
-  { id: 'eyedropper', label: '吸管', key: 'I' },
+const TOOLS: Array<{ id: Tool; label: MessageKey; key: string }> = [
+  { id: 'brush', label: 'ed.brush', key: 'B' },
+  { id: 'eraser', label: 'ed.eraser', key: 'E' },
+  { id: 'eyedropper', label: 'ed.picker', key: 'I' },
 ]
 
 export function EditorView({ editor, palette, brandLabel, actions, onRevision }: Props) {
+  const t = makeT(useLocale())
+  const tRef = useRef(t)
+  tRef.current = t
   const [tool, setTool] = useState<Tool>('brush')
   const [color, setColor] = useState<string>(() => editor.counts()[0]?.code ?? palette[0]?.code ?? '')
   const [history, setHistory] = useState<HistoryState>(() => editor.history())
@@ -64,7 +69,7 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
       }
       const code = editor.pick(index)
       const hex = code ? byCode.get(code)?.hex : null
-      el.textContent = `第 ${Math.floor(index / editor.width) + 1} 行第 ${(index % editor.width) + 1} 列：${code ? `${code} ${hex ?? ''}` : '空'}`
+      el.textContent = tRef.current('ed.cell', { r: Math.floor(index / editor.width) + 1, c: (index % editor.width) + 1, v: code ? `${code} ${hex ?? ''}` : tRef.current('ed.empty') })
     },
     [editor, byCode],
   )
@@ -78,8 +83,8 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
         if (picked) {
           setColor(picked)
           setTool('brush')
-          setMessage(`已取色 ${picked}，切回画笔`)
-        } else setMessage('这一格是空的')
+          setMessage(tRef.current('ed.picked', { code: picked }))
+        } else setMessage(tRef.current('ed.pickedEmpty'))
         return
       }
       if (phase === 'down') {
@@ -137,23 +142,23 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
     } else if (e.key === 'Escape') setCursor(-1)
   }
 
-  const cursorLabel = cursor >= 0 ? `第 ${Math.floor(cursor / editor.width) + 1} 行第 ${(cursor % editor.width) + 1} 列：${editor.pick(cursor) ?? '空'}` : ''
+  const cursorLabel = cursor >= 0 ? t('ed.cell', { r: Math.floor(cursor / editor.width) + 1, c: (cursor % editor.width) + 1, v: editor.pick(cursor) ?? t('ed.empty') }) : ''
   const total = counts.reduce((s, c) => s + c.count, 0)
 
   return (
     <div className="editor">
-      <div className="toolbar" role="toolbar" aria-label="编辑工具">
-        <div className="seg" role="radiogroup" aria-label="工具">
-          {TOOLS.map((t) => (
-            <button key={t.id} type="button" role="radio" aria-checked={tool === t.id} className="seg-btn" onClick={() => setTool(t.id)} title={`${t.label}（${t.key}）`}>
-              {t.label}
+      <div className="toolbar" role="toolbar" aria-label={t('ed.toolbar')}>
+        <div className="seg" role="radiogroup" aria-label={t('ed.tools')}>
+          {TOOLS.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={tool === x.id} className="seg-btn" onClick={() => setTool(x.id)} title={t('ed.toolTitle', { label: t(x.label), key: x.key })}>
+              {t(x.label)}
             </button>
           ))}
         </div>
         <label className="field-inline">
-          <span>颜色</span>
+          <span>{t('ed.color')}</span>
           <span className="swatch" style={{ background: byCode.get(color)?.hex ?? 'transparent' }} aria-hidden="true" />
-          <select value={color} onChange={(e) => { setColor(e.target.value); setTool('brush') }} aria-label="画笔颜色">
+          <select value={color} onChange={(e) => { setColor(e.target.value); setTool('brush') }} aria-label={t('ed.brushColor')}>
             {palette.map((p) => (
               <option key={p.code} value={p.code}>
                 {p.name && p.name !== p.code ? `${p.code} ${p.name}` : p.code}
@@ -162,41 +167,41 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
           </select>
         </label>
         <div className="seg">
-          <button type="button" className="btn" disabled={!history.canUndo} onClick={() => editor.undo()} title="撤销（Ctrl+Z）">
-            撤销
+          <button type="button" className="btn" disabled={!history.canUndo} onClick={() => editor.undo()} title={t('ed.undoTitle')}>
+            {t('ed.undo')}
           </button>
-          <button type="button" className="btn" disabled={!history.canRedo} onClick={() => editor.redo()} title="重做（Ctrl+Shift+Z）">
-            重做
+          <button type="button" className="btn" disabled={!history.canRedo} onClick={() => editor.redo()} title={t('ed.redoTitle')}>
+            {t('ed.redo')}
           </button>
         </div>
-        <div className="seg" role="group" aria-label="视图">
-          <button type="button" className="btn" onClick={() => viewApi.current?.zoomOut()} aria-label="缩小" title="缩小（Ctrl＋滚轮）">
+        <div className="seg" role="group" aria-label={t('ed.view')}>
+          <button type="button" className="btn" onClick={() => viewApi.current?.zoomOut()} aria-label={t('ed.zoomOut')} title={t('ed.zoomOut') + t('ed.zoomTitle')}>
             −
           </button>
-          <button type="button" className="btn" onClick={() => viewApi.current?.zoomIn()} aria-label="放大" title="放大（Ctrl＋滚轮）">
+          <button type="button" className="btn" onClick={() => viewApi.current?.zoomIn()} aria-label={t('ed.zoomIn')} title={t('ed.zoomIn') + t('ed.zoomTitle')}>
             ＋
           </button>
-          <button type="button" className="btn" disabled={view.fit} onClick={() => viewApi.current?.fit()} title="适合窗口">
-            适合
+          <button type="button" className="btn" disabled={view.fit} onClick={() => viewApi.current?.fit()} title={t('ed.fitTitle')}>
+            {t('ed.fit')}
           </button>
-          <button type="button" className="btn" onClick={() => viewApi.current?.actual()} title="每颗约 24 像素">
-            看清每颗
+          <button type="button" className="btn" onClick={() => viewApi.current?.actual()} title={t('ed.actualTitle')}>
+            {t('ed.actual')}
           </button>
-          <button type="button" className="btn" aria-pressed={panMode} onClick={() => setPanMode((v) => !v)} title="抓手：左键拖动平移（也可按住空格、鼠标中键或右键拖动；触屏用双指）">
-            抓手
+          <button type="button" className="btn" aria-pressed={panMode} onClick={() => setPanMode((v) => !v)} title={t('ed.panTitle')}>
+            {t('ed.pan')}
           </button>
         </div>
         {actions ? <div className="toolbar-actions">{actions}</div> : null}
       </div>
 
       <div className="editor-body">
-        <div ref={scrollRef} className="pattern-scroll" tabIndex={0} onKeyDown={onCanvasKey} aria-label="图纸画布：方向键移动，回车使用当前工具" aria-describedby="canvas-cursor">
-          <PatternCanvas source={editor} label={`图纸 ${editor.width}×${editor.height} 格，${brandLabel}`} onCell={onCell} cursor={cursor} panMode={panMode} apiRef={viewApi} onView={setView} onHover={onHover} />
+        <div ref={scrollRef} className="pattern-scroll" tabIndex={0} onKeyDown={onCanvasKey} aria-label={t('ed.canvas')} aria-describedby="canvas-cursor">
+          <PatternCanvas source={editor} label={t('ed.canvasLabel', { w: editor.width, h: editor.height, brand: brandLabel })} onCell={onCell} cursor={cursor} panMode={panMode} apiRef={viewApi} onView={setView} onHover={onHover} />
         </div>
         <aside className="materials" aria-labelledby="materials-title">
-          <h3 id="materials-title">材料表</h3>
+          <h3 id="materials-title">{t('ed.materials')}</h3>
           <p className="caption">
-            {brandLabel} · {editor.width}×{editor.height} 格 · 共 <span className="num">{total}</span> 颗，<span className="num">{counts.length}</span> 色
+            {t('ed.materialsMeta', { brand: brandLabel, w: editor.width, h: editor.height, total, colors: counts.length })}
           </p>
           <ul className="materials-list">
             {counts.map((c) => (
@@ -214,10 +219,10 @@ export function EditorView({ editor, palette, brandLabel, actions, onRevision }:
       </div>
       <p className="caption hover-readout" aria-hidden="true" data-testid="hover-readout">
         <span ref={readoutRef} />
-        {view.cell > 0 ? <span className="num view-zoom" data-testid="view-zoom"> 每颗 {view.cell >= 10 ? Math.round(view.cell) : view.cell.toFixed(1)} px{view.overview ? '（缩略显示，放大后看到每一颗）' : ''}</span> : null}
+        {view.cell > 0 ? <span className="num view-zoom" data-testid="view-zoom"> {t('ed.zoom', { px: view.cell >= 10 ? Math.round(view.cell) : view.cell.toFixed(1) })}{view.overview ? t('ed.overview') : ''}</span> : null}
       </p>
       <p id="canvas-cursor" className="caption" role="status" aria-live="polite">
-        {message || cursorLabel || (history.undoLabel ? `上一步：${history.undoLabel}` : '在图纸上按下并拖动来画；Ctrl+Z 撤销。')}
+        {message || cursorLabel || (history.undoLabel ? t('ed.last', { label: history.undoLabel }) : t('ed.hint'))}
       </p>
     </div>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { makeT, useLocale } from '../../i18n/index.ts'
 import { cropFromPoints, cropFromPointsAspect, moveCrop, resizeCrop, resizeCropAspect, type Crop } from '../../engine/crop.ts'
 
 interface Props {
@@ -21,6 +22,7 @@ type Drag = { mode: 'new'; ax: number; ay: number } | { mode: 'move'; px: number
 export function CropBox({ src, imgW, imgH, crop, aspect, onChange }: Props) {
   const newCrop = (ax: number, ay: number, bx: number, by: number) => (aspect ? cropFromPointsAspect(ax, ay, bx, by, aspect, imgW, imgH) : cropFromPoints(ax, ay, bx, by, false, imgW, imgH))
   const sizeCrop = (c: Crop, dw: number, dh: number) => (aspect ? resizeCropAspect(c, dw, dh, aspect, imgW, imgH) : resizeCrop(c, dw, dh, false, imgW, imgH))
+  const t = makeT(useLocale())
   const wrap = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
   const [scale, setScale] = useState(1)
@@ -92,8 +94,8 @@ export function CropBox({ src, imgW, imgH, crop, aspect, onChange }: Props) {
         data-handle="box"
         role="slider"
         tabIndex={0}
-        aria-label="裁切范围：方向键移动，Shift 加方向键改大小"
-        aria-valuetext={`从 ${crop.x},${crop.y} 起，${crop.width}×${crop.height} 像素`}
+        aria-label={t('create.cropAria')}
+        aria-valuetext={t('create.cropValue', { x: crop.x, y: crop.y, w: crop.width, h: crop.height })}
         onKeyDown={onKey}
         style={{ left: crop.x * s, top: crop.y * s, width: crop.width * s, height: crop.height * s }}
       >

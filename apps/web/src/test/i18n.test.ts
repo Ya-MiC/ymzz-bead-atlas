@@ -44,3 +44,13 @@ describe('i18n (zh-CN / zh-Hant / en)', () => {
     }
   })
 })
+
+describe('size presets in every language', async () => {
+  const { SIZE_I18N_IDS, presetLabel, presetNote } = await import('../i18n/sizes.ts')
+  const { SIZE_PRESETS } = await import('../engine/sizes.ts')
+  it('every preset has Traditional Chinese and English text, and English has no CJK', () => {
+    expect([...SIZE_I18N_IDS['zh-Hant']].sort()).toEqual([...SIZE_I18N_IDS.all].sort())
+    expect([...SIZE_I18N_IDS.en].sort()).toEqual([...SIZE_I18N_IDS.all].sort())
+    for (const p of SIZE_PRESETS) expect(/[\u4e00-\u9fff]/.test(presetLabel('en', p) + presetNote('en', p)), p.id).toBe(false)
+  })
+})

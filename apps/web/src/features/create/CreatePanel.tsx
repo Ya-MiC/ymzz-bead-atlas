@@ -16,6 +16,7 @@ import { vectorizeRaster, type VectorizeOutcome } from '../../engine/vectorize/p
 import { methodLabelKey } from '../settings/VectorizePanel.tsx'
 import type { MessageKey } from '../../i18n/messages.ts'
 import { Stepper } from './Stepper.tsx'
+import { groupLabel, presetLabel, presetNote } from '../../i18n/sizes.ts'
 
 export interface CreateResult {
   file: File
@@ -312,7 +313,7 @@ export function CreatePanel({ onCreated, onOpenVectorize, sampleRequest = 0 }: P
             <span className="caption">{t('create.cropHint')}</span>
             <label className="field-inline">
               <span>{t('create.cropScale')}</span>
-              <input type="range" min={5} max={100} step={1} value={cropPct} disabled={busy} aria-label="裁切框大小（缩放）" onChange={(e) => { const v = Number(e.target.value); setCropPct(v); setCrop(scaleCropToPercent(crop, v, aspect, img.width, img.height)) }} />
+              <input type="range" min={5} max={100} step={1} value={cropPct} disabled={busy} aria-label={t('create.cropScaleAria')} onChange={(e) => { const v = Number(e.target.value); setCropPct(v); setCrop(scaleCropToPercent(crop, v, aspect, img.width, img.height)) }} />
               <span className="caption num">{cropPct}%</span>
             </label>
             <div className="actions">
@@ -344,17 +345,17 @@ export function CreatePanel({ onCreated, onOpenVectorize, sampleRequest = 0 }: P
               <select value={sizeMode} disabled={busy} onChange={(e) => onPreset(e.target.value)}>
                 <option value="ratio">{t('create.sizeRatio')}</option>
                 {(Object.keys(SIZE_GROUPS) as Array<SizePreset['group']>).map((g) => (
-                  <optgroup key={g} label={SIZE_GROUPS[g]}>
+                  <optgroup key={g} label={groupLabel(locale, g)}>
                     {SIZE_PRESETS.filter((p) => p.group === g).map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.label}
+                        {presetLabel(locale, p)}
                       </option>
                     ))}
                   </optgroup>
                 ))}
                 <option value="custom">{t('create.sizeCustom')}</option>
               </select>
-              {preset ? <span className="caption">{preset.note}</span> : null}
+              {preset ? <span className="caption">{presetNote(locale, preset)}</span> : null}
             </label>
             <div className="field-pair">
               <label className="field">
