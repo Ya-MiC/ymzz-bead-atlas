@@ -186,7 +186,8 @@ export const unionRect = (a: Rect | null, b: Rect | null): Rect | null => {
 export function fxBounds(fx: BeadFx[], cam: Camera, grid: Grid, vp: Viewport): Rect | null {
   if (!fx.length) return null
   const u = unit(cam.cell)
-  const margin = cam.cell * 0.5 + (HOVER_SPEC.center.blur + Math.abs(HOVER_SPEC.center.dy)) * u * 1.5 + 4
+  // 另加色號小標（中心豆上方）的高度
+  const margin = cam.cell * 0.5 + (HOVER_SPEC.center.blur + Math.abs(HOVER_SPEC.center.dy)) * u * 1.5 + 4 + (cam.cell >= TAG_MIN_CELL ? TAG_H + TAG_GAP + cam.cell : 0)
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
   for (const f of fx) {
     const r = cellRectView(f.index, cam, grid)
@@ -200,6 +201,44 @@ export function fxBounds(fx: BeadFx[], cam: Camera, grid: Grid, vp: Viewport): R
   x1 = Math.min(vp.w, Math.ceil(x1 + margin))
   y1 = Math.min(vp.h, Math.ceil(y1 + margin))
   return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null
+}
+
+/** 中心豆上方的色號小標：格子太小（縮略）時不畫。 */
+export const TAG_MIN_CELL = 8
+const TAG_H = 24
+const TAG_GAP = 6
+
+/** 色號小標：白底圓角，左邊一顆豆色圓點，右邊色號。放不下時改放在豆子下方，左右夾在視口內。 */
+export function drawCodeTag(ctx: Ctx, cx: number, beadTop: number, beadBottom: number, vp: Viewport, code: string, hex: string): Rect {
+  ctx.save()
+  ctx.font = '600 12px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif'
+  const tw = Math.ceil(ctx.measureText(code).width)
+  const w = tw + 12 + 8 + 8 + 8
+  let x = Math.round(cx - w / 2)
+  x = Math.max(2, Math.min(vp.w - w - 2, x))
+  let y = Math.round(beadTop - TAG_GAP - TAG_H)
+  if (y < 2) y = Math.round(beadBottom + TAG_GAP)
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'
+  ctx.shadowBlur = 8
+  ctx.shadowOffsetY = 2
+  ctx.fillStyle = 'rgba(255,255,255,0.97)'
+  ctx.beginPath()
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, TAG_H, TAG_H / 2)
+  else ctx.rect(x, y, w, TAG_H)
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.fillStyle = hex
+  ctx.beginPath()
+  ctx.arc(x + 8 + 6, y + TAG_H / 2, 6, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(0,0,0,0.2)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+  ctx.fillStyle = '#2b2724'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(code, x + 8 + 12 + 8, y + TAG_H / 2 + 0.5)
+  ctx.restore()
+  return { x, y, w, h: TAG_H }
 }
 
 export interface OverlayArgs {
@@ -287,6 +326,17 @@ export function drawOverlay(a: OverlayArgs): number {
       ctx.stroke()
     }
     lifted++
+  }
+  // 4) 中心豆的色號小標（浮起到位一半以上才出現，避免掃過時閃爍）
+  if (!reduced && cam.cell >= TAG_MIN_CELL) {
+    const c = fx.find((f) => f.target === 'center' && f.scale > 1 + (HOVER_SPEC.center.scale - 1) * 0.5)
+    const code = c ? (cells[c.index] ?? null) : null
+    if (c && code !== null) {
+      const r = cellRectView(c.index, cam, grid)
+      const cy = r.y + r.h / 2 + c.dy * u
+      const rad = r.w * 0.44 * c.scale
+      drawCodeTag(ctx, r.x + r.w / 2, cy - rad, cy + rad, vp, code, hex(code))
+    }
   }
   ctx.restore()
   return lifted
