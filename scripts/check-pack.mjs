@@ -21,7 +21,10 @@ const SECRET = /(^|\/)(\.env|.*\.pem|.*\.key|id_rsa|\.npmrc)$/i
 // The arguments are fixed literals, so shell: true is safe here.
 const win = process.platform === 'win32'
 const out = execFileSync(win ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8', shell: win })
-const info = JSON.parse(out)[0]
+// npm ≤11 prints an array of packages; npm 12 prints an object keyed by package name.
+const parsed = JSON.parse(out)
+const info = Array.isArray(parsed) ? parsed[0] : (parsed.files ? parsed : Object.values(parsed)[0])
+if (!info || !Array.isArray(info.files)) throw new Error('unexpected `npm pack --json` output shape')
 const paths = info.files.map((f) => f.path)
 const problems = []
 for (const p of paths) {
