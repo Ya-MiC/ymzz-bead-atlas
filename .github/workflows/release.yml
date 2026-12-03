@@ -91,7 +91,8 @@ jobs:
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false # 發佈建置不用快取
       # npm stage publish 需要 npm CLI ≥ 11.15.0；trusted publishing 需要 ≥ 11.5.1
-      - run: npm install -g npm@latest && npm --version
+      # 固定在 npm 11（≥11.15 才有 stage publish）；npm 12 改了輸出格式，升級前先驗證
+      - run: npm install -g npm@11 && npm --version
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm run pack:check
