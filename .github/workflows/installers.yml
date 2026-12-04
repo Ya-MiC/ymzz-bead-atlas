@@ -1,6 +1,8 @@
 name: installers
-# 檢查一行安裝腳本：shellcheck、PSScriptAnalyzer，並在乾淨的 GitHub 機器上真的安裝／解除安裝一次
-# （從 npm 安裝目前公開的 @ymzz/bead-atlas，不發佈任何東西）。
+# 檢查一行安裝腳本：shellcheck、PSScriptAnalyzer，並在乾淨的 GitHub 機器上跑安裝／解除安裝測試。
+# plugin 測試用本機 npm registry + mock dsh（不從網路裝 @deepseek-ai/dsh；該步驟在
+# Windows pwsh 上曾花約 15 分鐘，並讓 Windows PowerShell 5.1 超過 20 分鐘上限）。
+# SHA-512／SHA-256 仍強制比對，不符即拒絕。不發佈任何東西。
 on:
   pull_request:
     paths:
