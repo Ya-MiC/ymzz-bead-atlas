@@ -1,0 +1,22 @@
+# Cloudflare Pages response headers (GitHub Pages ignores this file).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/install.ps1
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+
+/install-plugin.ps1
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+
+/install.sh
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+
+/install-scripts.sha256
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache

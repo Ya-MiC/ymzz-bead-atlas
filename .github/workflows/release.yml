@@ -133,7 +133,7 @@ jobs:
           path: dist-release
       - name: Add installer scripts and checksums
         run: |
-          cp scripts/install/install.sh scripts/install/install.ps1 dist-release/
+          cp scripts/install/install.sh scripts/install/install.ps1 scripts/install/install-app.ps1 dist-release/
           rm -f dist-release/SHA256SUMS dist-release/SHA256SUMS-windows.txt
           cd dist-release && sha256sum -- * | tee SHA256SUMS
       - name: Draft release

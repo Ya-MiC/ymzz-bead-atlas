@@ -21,3 +21,35 @@ export const CMD = {
 }
 export const LICENSE_URL = `${REPO}/blob/main/LICENSE`
 export const COMMERCIAL_URL = `${REPO}/blob/main/COMMERCIAL-LICENSE.md`
+
+/** 打包版一行安裝的腳本原始位置（網站不是 http(s) 來源時才用；正式用法是網站自己的 /install.ps1）。 */
+const RAW_APP = `${RAW}install-app.ps1`
+/**
+ * 網站自己的 /install.ps1：Cloudflare Pages 預覽或 GitHub Pages 建置時，從 scripts/install/install-app.ps1 複製過去
+ * （見 vite.config.ts）。它先下載 Release 的 SHA256SUMS，比對 exe／zip 的 SHA-256，不符就刪檔停止。
+ */
+export function siteInstallUrl(file: string, href?: string): string {
+  const here = href ?? (typeof window !== 'undefined' ? window.location.href : '')
+  try {
+    const u = new URL(file, here)
+    if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString()
+  } catch {
+    // 沒有可用的網址：退回 GitHub 原始檔
+  }
+  return file === 'install.ps1' ? RAW_APP : `${RAW}${file}`
+}
+export function appCmd(href?: string) {
+  const ps = siteInstallUrl('install.ps1', href)
+  const sums = siteInstallUrl('install-scripts.sha256', href)
+  return {
+    win: `irm ${ps} | iex`,
+    setup: `& ([scriptblock]::Create((irm ${ps}))) -Kind setup`,
+    uninstall: `& ([scriptblock]::Create((irm ${ps}))) -Uninstall`,
+    verify: [
+      `irm ${ps} -OutFile bead-install.ps1`,
+      `(Get-FileHash bead-install.ps1 -Algorithm SHA256).Hash.ToLower()`,
+      `irm ${sums}`,
+      `powershell -NoProfile -ExecutionPolicy Bypass -File .\\bead-install.ps1`,
+    ].join('\n'),
+  }
+}
