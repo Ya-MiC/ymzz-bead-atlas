@@ -43,8 +43,13 @@ function newOutTradeNo(now: Date): string {
   const rnd = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, '0')).join('')
   return `BA${ts}${rnd}`.toUpperCase()
 }
+function trimTrailingSlashes(s: string): string {
+  let end = s.length
+  while (end > 0 && s.charCodeAt(end - 1) === 47) end -= 1
+  return s.slice(0, end)
+}
 function publicBase(env: Env, req: Request): string {
-  return (env.PUBLIC_BASE_URL ?? '').trim().replace(/\/+$/, '') || new URL(req.url).origin
+  return trimTrailingSlashes((env.PUBLIC_BASE_URL ?? '').trim()) || new URL(req.url).origin
 }
 function isPublicHttps(base: string): boolean {
   try {

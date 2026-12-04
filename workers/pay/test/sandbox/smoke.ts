@@ -37,11 +37,21 @@ try {
   const o = (await (await fetch(w.base + '/api/orders', { method: 'POST' })).json()) as { outTradeNo: string; orderToken: string; payForm: string; amount: string; env: string }
   result.order = { outTradeNo: o.outTradeNo, amount: o.amount, env: o.env }
 
-  // Submit the form exactly like the browser would.
-  const action = (o.payForm.match(/action="([^"]+)"/)?.[1] ?? '').replace(/&amp;/g, '&')
+  // Submit the form exactly like the browser would. Decode attribute entities in one pass
+  // (chained replace() of &quot; then &amp; etc. is the double-unescape pattern CodeQL flags).
+  const htmlAttrEntities: Record<string, string> = {
+    '&amp;': '&',
+    '&quot;': '"',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&apos;': "'",
+    '&#39;': "'",
+  }
+  const decodeHtmlAttr = (s: string) => s.replace(/&(?:amp|quot|lt|gt|apos|#39);/g, (m) => htmlAttrEntities[m] ?? m)
+  const action = decodeHtmlAttr(o.payForm.match(/action="([^"]+)"/)?.[1] ?? '')
   const fields = new URLSearchParams()
   for (const m of o.payForm.matchAll(/<input type="hidden" name="([^"]+)" value="([^"]*)"/g)) {
-    fields.append(m[1]!, m[2]!.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'))
+    fields.append(decodeHtmlAttr(m[1]!), decodeHtmlAttr(m[2]!))
   }
   const g = await fetch(action, { method: 'POST', body: fields, redirect: 'manual' })
   const body = await g.text()
