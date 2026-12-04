@@ -1,0 +1,12 @@
+# Cloudflare Pages project for the web preview (frontend-only; all image work runs in the browser).
+# Config only: nothing in this repository deploys to Cloudflare by itself.
+# Deploy is done by the owner, either
+#   a) Cloudflare dashboard -> Workers & Pages -> Create -> Pages -> Connect to Git (Ya-MiC/ymzz-bead-atlas)
+#      build command:  pnpm install --frozen-lockfile && pnpm run web:build
+#      output folder:  apps/web/dist        root directory: (repository root)
+#   b) or the manual workflow .github/workflows/cf-pages-preview.yml after adding the repository secrets
+#      CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# See docs/CLOUDFLARE-PAGES.md.
+name = "bead-atlas"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"

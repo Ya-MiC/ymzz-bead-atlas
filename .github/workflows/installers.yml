@@ -1,11 +1,14 @@
 name: installers
-# 檢查一行安裝腳本：shellcheck、PSScriptAnalyzer，並在乾淨的 GitHub 機器上真的安裝／解除安裝一次
-# （從 npm 安裝目前公開的 @ymzz/bead-atlas，不發佈任何東西）。
+# 檢查一行安裝腳本：shellcheck、PSScriptAnalyzer，並在乾淨的 GitHub 機器上跑安裝／解除安裝測試。
+# plugin 測試用本機 npm registry + mock dsh（不從網路裝 @deepseek-ai/dsh；該步驟在
+# Windows pwsh 上曾花約 15 分鐘，並讓 Windows PowerShell 5.1 超過 20 分鐘上限）。
+# SHA-512／SHA-256 仍強制比對，不符即拒絕。不發佈任何東西。
 on:
   pull_request:
     paths:
       - "scripts/install/**"
       - ".github/workflows/installers.yml"
+      - "apps/web/vite.config.ts"
   workflow_dispatch:
 
 permissions:
@@ -22,9 +25,23 @@ jobs:
         shell: pwsh
         run: |
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
-          $r = Invoke-ScriptAnalyzer -Path scripts/install/install.ps1 -Settings scripts/install/PSScriptAnalyzerSettings.psd1
+          $r = @()
+          foreach ($f in 'scripts/install/install.ps1', 'scripts/install/install-app.ps1') {
+            $r += Invoke-ScriptAnalyzer -Path $f -Settings scripts/install/PSScriptAnalyzerSettings.psd1
+            # 必須能在 Windows PowerShell 5.1 解析（irm | iex 在 5.1 上最常見）
+            $r += Invoke-ScriptAnalyzer -Path $f -Settings scripts/install/PSScriptAnalyzerSettings.ps51.psd1
+          }
           $r | Format-Table -AutoSize | Out-String -Width 200
           if (@($r).Count -gt 0) { throw "PSScriptAnalyzer: $(@($r).Count) finding(s)" }
+
+  app-sha256:
+    # /install.ps1（install-app.ps1）：SHA-256 正確才安裝；不符、缺行、重複行、錯誤釘選一律拒絕（本機假 Release，不連網）
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - shell: pwsh
+        run: ./scripts/install/test-install-app-ps1.ps1 -Installer scripts/install/install-app.ps1
 
   sh:
     strategy:
@@ -54,4 +71,9 @@ jobs:
         shell: pwsh
         run: |
           & ${{ matrix.exe }} -NoProfile -ExecutionPolicy Bypass -File scripts/install/test-install-ps1.ps1 -Installer scripts/install/install.ps1
+          if ($LASTEXITCODE -ne 0) { throw "test failed ($LASTEXITCODE)" }
+      - name: app installer SHA-256 enforcement (${{ matrix.exe }})
+        shell: pwsh
+        run: |
+          & ${{ matrix.exe }} -NoProfile -ExecutionPolicy Bypass -File scripts/install/test-install-app-ps1.ps1 -Installer scripts/install/install-app.ps1
           if ($LASTEXITCODE -ne 0) { throw "test failed ($LASTEXITCODE)" }

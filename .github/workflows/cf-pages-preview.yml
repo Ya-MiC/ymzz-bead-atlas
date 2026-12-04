@@ -1,0 +1,50 @@
+name: cf-pages-preview
+# 手動觸發才會把網頁版部署到 Cloudflare Pages 預覽（不在推送或 PR 時自動跑）。
+# 需要本人先在 Cloudflare 建立 Pages 專案（名稱同 apps/web/wrangler.toml 的 name），並在
+# Settings → Secrets and variables → Actions 加入 CLOUDFLARE_API_TOKEN（權限只要 Account → Cloudflare Pages → Edit）
+# 與 CLOUDFLARE_ACCOUNT_ID。沒有這兩個 secret 時只建置、不部署。說明見 docs/CLOUDFLARE-PAGES.md。
+# 既有的 GitHub Pages（pages-preview.yml）保留不動，兩個入口並存。
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Cloudflare Pages 分支名（main = 正式預覽網域，其它名稱 = <branch>.<project>.pages.dev）"
+        required: true
+        default: "preview"
+permissions:
+  contents: read
+concurrency:
+  group: cf-pages
+  cancel-in-progress: false
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run web:build
+      - name: check install scripts and their SHA-256 list are in the site
+        working-directory: apps/web/dist
+        run: |
+          test -f install.ps1 && test -f install-plugin.ps1 && test -f install.sh && test -f _headers
+          sha256sum -c install-scripts.sha256
+          grep -q 'SHA256SUMS' install.ps1
+      - name: deploy (only when the owner has added the Cloudflare secrets)
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; built only, nothing deployed."
+            exit 0
+          fi
+          case "$BRANCH" in (*[!A-Za-z0-9._-]*|'') echo "bad branch name"; exit 1;; esac
+          npx -y wrangler@4.171.0 pages deploy dist --project-name bead-atlas --branch "$BRANCH" --commit-dirty=true

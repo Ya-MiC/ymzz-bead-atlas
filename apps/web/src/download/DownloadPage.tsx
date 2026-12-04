@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { htmlLang, isLocale, LOCALES, LOCALE_NAMES, makeT, useLocale, type T } from '../i18n/index.ts'
 import { updateSettings, useSettings } from '../engine/vectorize/store.ts'
-import { ASSETS, CMD, COMMERCIAL_URL, LICENSE_URL, REPO } from './links.ts'
+import { appCmd, ASSETS, CMD, COMMERCIAL_URL, LICENSE_URL, REPO } from './links.ts'
 
 type CopyState = 'idle' | 'ok' | 'fail'
 
@@ -66,6 +66,7 @@ export function DownloadPage() {
   useSettings() // 讀出本機記住的語言（和首頁共用同一份設定）
   const locale = useLocale()
   const t = useMemo(() => makeT(locale), [locale])
+  const app = useMemo(() => appCmd(), [])
   useEffect(() => {
     document.title = t('dl.pageTitle')
     document.documentElement.lang = htmlLang(locale)
@@ -131,6 +132,18 @@ export function DownloadPage() {
             </a>
           </div>
           <p className="caption">{t('dl.m1.note')}</p>
+          <h3>{t('dl.m1.cmdTitle')}</h3>
+          <p>{t('dl.m1.cmdBody')}</p>
+          <CopyBlock id="ps-app" label={t('dl.m2.win')} text={app.win} t={t} />
+          <CopyBlock id="ps-app-setup" label={t('dl.m1.cmdSetup')} text={app.setup} t={t} />
+          <details className="guide">
+            <summary>{t('dl.m1.verifyTitle')}</summary>
+            <div className="guide-body">
+              <p>{t('dl.m1.verifyBody')}</p>
+              <CopyBlock id="ps-app-verify" label={t('dl.m2.win')} text={app.verify} t={t} multiline />
+              <CopyBlock id="ps-app-un" label={t('dl.m2.uninstall')} text={app.uninstall} t={t} />
+            </div>
+          </details>
         </section>
 
         <section className="panel" id="command" aria-labelledby="m2-title">

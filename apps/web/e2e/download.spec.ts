@@ -25,6 +25,15 @@ test('download page: three install ways, copy buttons, license, FAQ', async ({ p
   await expect(page.getByTestId('dl-zip')).toHaveAttribute('href', /releases\/latest\/download\/BeadAtlas-portable-win-x64\.zip$/)
   await expect(page.getByTestId('dl-sums')).toHaveAttribute('href', /releases\/latest\/download\/SHA256SUMS$/)
 
+  // 方式 1 的一行命令：指向本站 /install.ps1（建置時從 scripts/install/install-app.ps1 複製），腳本會比對 SHA256SUMS
+  await expect(page.getByTestId('code-ps-app')).toHaveText(/^irm http:\/\/127\.0\.0\.1:\d+\/install\.ps1 \| iex$/)
+  const served = await page.request.get('/install.ps1')
+  expect(served.ok()).toBe(true)
+  const script = await served.text()
+  expect(script).toContain('SHA256SUMS')
+  expect(script).toContain('Get-FileHash')
+  expect((await page.request.get('/install-scripts.sha256')).ok()).toBe(true)
+
   // 方式 2：一行命令＋複製
   await expect(page.getByTestId('code-ps')).toHaveText('irm https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.ps1 | iex')
   await expect(page.getByTestId('code-sh')).toHaveText('curl -fsSL https://raw.githubusercontent.com/Ya-MiC/ymzz-bead-atlas/main/scripts/install/install.sh | sh')

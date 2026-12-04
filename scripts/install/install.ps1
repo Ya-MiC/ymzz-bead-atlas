@@ -135,7 +135,8 @@ function Install-BeadAtlas {
 
         Write-Step 'Downloading and verifying the tarball'
         Push-Location -LiteralPath $tmp
-        try { Invoke-Native { & $npm pack "$pkg@$version" --registry $registry --silent | Out-Null } } finally { Pop-Location }
+        # Do not pipe npm to Out-Null: Windows PowerShell 5.1 can deadlock on npm.cmd's stdout.
+        try { Invoke-Native { & $npm pack "$pkg@$version" --registry $registry --silent --progress=false } } finally { Pop-Location }
         if ($LASTEXITCODE -ne 0) { Exit-Install 'Download failed.' }
         $tgz = Get-ChildItem -LiteralPath $tmp -Filter '*.tgz' | Select-Object -First 1
         if (-not $tgz) { Exit-Install 'Download produced no tarball.' }
@@ -154,7 +155,7 @@ function Install-BeadAtlas {
         New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
         $manifest = Join-Path $runtimeDir 'package.json'
         if (-not (Test-Path -LiteralPath $manifest)) { Set-Content -LiteralPath $manifest -Value '{ "name": "bead-atlas-dsh-runtime", "private": true }' -Encoding ASCII }
-        Invoke-Native { & $npm install --prefix $runtimeDir "@deepseek-ai/dsh@$dshVersion" --registry $registry --no-fund --no-audit --loglevel=error | Out-Null }
+        Invoke-Native { & $npm install --prefix $runtimeDir "@deepseek-ai/dsh@$dshVersion" --registry $registry --no-fund --no-audit --loglevel=error --progress=false }
         if ($LASTEXITCODE -ne 0) { Exit-Install 'Installing DSH failed.' }
         $dsh = $privateDsh
         if (-not (Test-Path -LiteralPath $dsh)) { Exit-Install 'DSH installed but its dsh command is missing.' }
@@ -170,7 +171,7 @@ function Install-BeadAtlas {
         New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
         $toolsManifest = Join-Path $toolsDir 'package.json'
         if (-not (Test-Path -LiteralPath $toolsManifest)) { Set-Content -LiteralPath $toolsManifest -Value '{ "name": "bead-atlas-tools", "private": true }' -Encoding ASCII }
-        Invoke-Native { & $npm install --prefix $toolsDir "pnpm@$pnpmVersion" --registry $registry --no-fund --no-audit --loglevel=error | Out-Null }
+        Invoke-Native { & $npm install --prefix $toolsDir "pnpm@$pnpmVersion" --registry $registry --no-fund --no-audit --loglevel=error --progress=false }
         if ($LASTEXITCODE -ne 0) { Exit-Install 'Installing pnpm failed.' }
         Use-PrivatePnpm
         if (-not (Get-Command -Name $(if ($onWindows) { 'pnpm.cmd' } else { 'pnpm' }) -ErrorAction SilentlyContinue)) { Exit-Install 'pnpm installed but is not runnable.' }
