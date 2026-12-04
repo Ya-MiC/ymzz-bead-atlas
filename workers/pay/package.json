@@ -1,0 +1,26 @@
+{
+  "name": "@ymzz/bead-pay-worker",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Cloudflare Worker: Alipay Vibe Pay (web pay) sandbox orders for the ¥6 Bead Atlas convenience pack, notify verification, and Ed25519 license issuing.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/unit/*.test.ts",
+    "test:worker": "node --test --test-concurrency=1 test/worker/*.test.ts",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "dev": "wrangler dev --local"
+  },
+  "dependencies": {
+    "alipay-sdk": "4.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "wrangler": "4.171.0"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  }
+}

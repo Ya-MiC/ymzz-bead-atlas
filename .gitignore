@@ -9,3 +9,7 @@ dsh-plugin/lib/
 test-results/
 playwright-report/
 .cache/
+.dev.vars
+.alipay-sandbox.json
+.alipay-sandbox.*
+*.private.pem
