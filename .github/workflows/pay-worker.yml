@@ -1,0 +1,36 @@
+name: pay-worker
+# Cloudflare Worker（workers/pay）：型別檢查、單元測試、在 workerd 裡跑「模擬簽名通知」的完整流程、打包檢查、密鑰掃描。
+# 不連支付寶、不部署、不需要任何 secret。真實沙箱冒煙（test/sandbox/smoke.ts）只在本機帶沙箱憑證時手動跑。
+on:
+  pull_request:
+    paths:
+      - "workers/pay/**"
+      - "docs/PAYMENTS.md"
+      - "docs/LICENSE-FORMAT.md"
+      - ".github/workflows/pay-worker.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/pay
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: workers/pay/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:worker
+      - name: bundle (wrangler deploy --dry-run, nothing is uploaded)
+        run: npm run build
+      - name: no key material in the repo
+        working-directory: .
+        run: node workers/pay/scripts/check-no-secrets.mjs

@@ -1,0 +1,11 @@
+# Copy to .dev.vars for `wrangler dev` (local only). .dev.vars is gitignored. Never commit real values.
+# Alipay SANDBOX app (open.alipay.com -> 开发工具推荐 -> 沙箱, or the official alipay-aipay Skill's sandbox setup).
+ALIPAY_APP_ID="<sandbox app id>"
+# Sandbox merchant PID (商家账号 UID, 2088...), checked against seller_id in notifications.
+ALIPAY_SELLER_ID="<sandbox seller id 2088...>"
+# Application private key, PKCS#1 base64 (no header lines). Node.js SDK format.
+ALIPAY_APP_PRIVATE_KEY="<app private key PKCS#1>"
+# Alipay public key (支付宝公钥), base64 (no header lines). NOT the app public key.
+ALIPAY_PUBLIC_KEY="<alipay public key>"
+# Ed25519 license signing key, PKCS#8 PEM on one line with \n, from scripts/gen-ed25519.mjs. Sandbox key only here.
+LICENSE_ED25519_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n<base64>\n-----END PRIVATE KEY-----\n"

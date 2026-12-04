@@ -1,0 +1,45 @@
+# Cloudflare Worker: Alipay Vibe Pay (web pay) orders + Ed25519 license issuing for Beads, Yours.
+# Free tier only: Workers + D1 + KV (R2 optional, off). No VPS.
+# Nothing here deploys by itself. The owner logs in, creates D1/KV, puts secrets, and deploys (docs/PAYMENTS.md).
+# SECRETS ARE NEVER IN THIS FILE. Put them with `wrangler secret put <NAME>`:
+#   ALIPAY_APP_ID, ALIPAY_SELLER_ID, ALIPAY_APP_PRIVATE_KEY, ALIPAY_PUBLIC_KEY, LICENSE_ED25519_PRIVATE_KEY
+name = "bead-atlas-pay"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+# alipay-sdk (official Node.js SDK) needs node:crypto
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+
+[vars]
+# Default is the Alipay SANDBOX gateway. Production needs BOTH ALIPAY_ENV="production" and LIVE_PAYMENTS_ENABLED="true",
+# which must only be changed after the owner explicitly approves going live.
+ALIPAY_ENV = "sandbox"
+LIVE_PAYMENTS_ENABLED = "false"
+PRICE_CNY = "6.00"
+PRODUCT_SUBJECT = "Beads, Yours 官方便利包（買斷）"
+# Public https origin of this Worker (for notify_url / return_url). Empty = the request origin.
+PUBLIC_BASE_URL = ""
+# kid of LICENSE_ED25519_PRIVATE_KEY. Sandbox kids must start with "sandbox-" and must never be in the app's keyring.
+LICENSE_SIGNING_KID = "sandbox-2026-12-a"
+# Public keys only (docs/LICENSE-FORMAT.md). Fill after generating the key pair with scripts/gen-ed25519.mjs.
+LICENSE_PUBLIC_KEYRING = '{"schema":"ymzz.bead-atlas.license-keyring/1","product":"ymzz-bead-atlas","keys":[],"revokedKids":[],"revokedLicenseIds":[]}'
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bead-atlas-pay"
+# Replace with the id printed by `wrangler d1 create bead-atlas-pay` (an id is not a secret).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "LICENSE_KV"
+# Replace with the id printed by `wrangler kv namespace create LICENSE_KV`.
+id = "00000000000000000000000000000000"
+
+# Optional, off by default: official convenience packs on R2 (never user uploads). R2 must be enabled in the dashboard first.
+# [[r2_buckets]]
+# binding = "PACKS"
+# bucket_name = "bead-atlas-packs"
