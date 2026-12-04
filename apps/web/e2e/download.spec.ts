@@ -45,6 +45,10 @@ test('download page: three install ways, copy buttons, license, FAQ', async ({ p
   await expect(lic).toContainText('AGPL-3.0')
   await expect(lic).toContainText('包括商业用途')
   await expect(page.getByTestId('dl-commercial')).toHaveAttribute('href', /COMMERCIAL-LICENSE\.md$/)
+  await expect(page.getByTestId('dl-copyright')).toHaveAttribute('href', /COPYRIGHT-AND-UGC\.md$/)
+  await expect(page.getByTestId('footer-copyright')).toHaveAttribute('href', /COPYRIGHT-AND-UGC\.md$/)
+  await expect(page.getByTestId('footer-commercial')).toHaveAttribute('href', /COMMERCIAL-LICENSE\.md$/)
+  await expect(page.locator('#license')).toContainText('不预装、不贩售')
   await expect(page.locator('main')).not.toContainText(/禁止商用|不得商用|商业使用需购买/)
   await expect(page.locator('#faq details')).toHaveCount(5)
 
@@ -73,6 +77,8 @@ test('download page: three install ways, copy buttons, license, FAQ', async ({ p
   await page.getByTestId('app-lang').selectOption('en')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Download and install')
   await expect(page.locator('#license')).toContainText('including commercial use')
+  await expect(page.locator('#license')).toContainText('never stored on our servers')
+  await expect(page.getByTestId('footer-copyright')).toHaveText('Copyright, UGC and takedown')
   if (SHOTS) {
     mkdirSync(SHOTS, { recursive: true })
     await page.getByTestId('app-lang').selectOption('zh-CN')

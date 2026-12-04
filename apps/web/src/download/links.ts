@@ -21,3 +21,4 @@ export const CMD = {
 }
 export const LICENSE_URL = `${REPO}/blob/main/LICENSE`
 export const COMMERCIAL_URL = `${REPO}/blob/main/COMMERCIAL-LICENSE.md`
+export const COPYRIGHT_URL = `${REPO}/blob/main/docs/COPYRIGHT-AND-UGC.md`

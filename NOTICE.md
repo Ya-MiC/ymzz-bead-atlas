@@ -6,6 +6,7 @@
   **仍依 MIT 授權**，原文保存在 `LICENSES/MIT.txt`。
 - 版權 Copyright (c) 2026 YanMing Cao (曹晏銘) / 晏銘湛箴。名稱與標誌不隨程式碼授權，見 `TRADEMARKS.md`。
 - 以下第三方資料與元件**維持各自授權**，不因本專案改授權而改變。
+- 平台只賣工具能力、官方便利包、原創圖紙／像素模板與（未來若開設的）創作者分潤；不預裝、不販售無授權 ROM 或第三方角色素材。使用者預覽只在本機瀏覽器載入，不經我方伺服器存儲。投訴與下架流程見 [docs/COPYRIGHT-AND-UGC.md](docs/COPYRIGHT-AND-UGC.md)。
 
 From 0.2.0 the project is AGPL-3.0-only (commercial license available, see COMMERCIAL-LICENSE.md). Releases up to 0.1.x
 remain MIT (LICENSES/MIT.txt). Third-party material below keeps its own license.

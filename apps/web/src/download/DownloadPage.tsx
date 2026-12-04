@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { htmlLang, isLocale, LOCALES, LOCALE_NAMES, makeT, useLocale, type T } from '../i18n/index.ts'
 import { updateSettings, useSettings } from '../engine/vectorize/store.ts'
-import { ASSETS, CMD, COMMERCIAL_URL, LICENSE_URL, REPO } from './links.ts'
+import { ASSETS, CMD, COMMERCIAL_URL, COPYRIGHT_URL, LICENSE_URL, REPO } from './links.ts'
 
 type CopyState = 'idle' | 'ok' | 'fail'
 
@@ -173,9 +173,14 @@ export function DownloadPage() {
           <h2 id="lic-title">{t('dl.lic.title')}</h2>
           <p>{t('dl.lic.body')}</p>
           <p>{t('dl.lic.commercial')}</p>
+          <p>{t('dl.lic.boundary')}</p>
+          <p>{t('dl.lic.ugc')}</p>
           <div className="actions">
             <a className="btn btn-primary" href={COMMERCIAL_URL} target="_blank" rel="noreferrer noopener" data-testid="dl-commercial">
               {t('dl.lic.link')}
+            </a>
+            <a className="btn" href={COPYRIGHT_URL} target="_blank" rel="noreferrer noopener" data-testid="dl-copyright">
+              {t('dl.lic.copyright')}
             </a>
             <a className="btn" href={LICENSE_URL} target="_blank" rel="noreferrer noopener">
               {t('dl.lic.agpl')}
@@ -202,6 +207,14 @@ export function DownloadPage() {
         <span>
           <a href={REPO} target="_blank" rel="noreferrer noopener">
             {t('footer.license')}
+          </a>
+          {' · '}
+          <a href={COMMERCIAL_URL} target="_blank" rel="noreferrer noopener" data-testid="footer-commercial">
+            {t('footer.commercial')}
+          </a>
+          {' · '}
+          <a href={COPYRIGHT_URL} target="_blank" rel="noreferrer noopener" data-testid="footer-copyright">
+            {t('footer.copyright')}
           </a>
         </span>
         <span className="caption">{t('footer.trademark')}</span>

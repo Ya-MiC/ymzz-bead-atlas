@@ -48,7 +48,8 @@
 本專案自 **0.2.0** 起以 **GNU AGPL-3.0-only** 授權（見 [LICENSE](LICENSE)）：任何人可免費使用、修改與散佈，**包含商業用途**；
 但若你散佈本軟體或修改版，或透過網路向使用者提供**修改後的版本**，必須依 AGPL 提供對應原始碼。
 用本工具**產生的圖紙與成品**不受 AGPL 約束，可自由使用與販售。
-如果你的產品或服務不能遵守這些義務（例如要閉源整合），可購買[商業授權](COMMERCIAL-LICENSE.md)。
+如果你的產品或服務不能遵守這些義務（例如要閉源整合），可另議[閉源整合授權](COMMERCIAL-LICENSE.md)；另外提供 **¥6 買斷**的官方便利包（官方安裝包、更新通道、素材包，以及一份個人／小微商用證明）——買的是方便，不是「才允許商用」，AGPL 已允許免費商用。付款與聯絡方式尚未全部公佈，見該文件中的占位說明。
+本產品只提供工具能力、官方便利包、原創圖紙／像素模板，以及未來若開設的創作者分潤；**不預裝、不販售**無授權的懷舊遊戲 ROM 或第三方角色素材。使用者自行預覽只在瀏覽器本機載入，**不經我方伺服器存儲**。完整邊界、UGC 聲明與下架流程見 [docs/COPYRIGHT-AND-UGC.md](docs/COPYRIGHT-AND-UGC.md)。
 色卡資料來自 [maxcleme/beadcolors](https://github.com/maxcleme/beadcolors)，仍為 MIT（見 [NOTICE.md](NOTICE.md)、[REUSE.toml](REUSE.toml)）。
 **先前已發佈的版本（npm 0.1.0、0.1.x 原始碼與已售出的 SkillPay ZIP）仍依 MIT 提供**，MIT 原文保存在 [LICENSES/MIT.txt](LICENSES/MIT.txt)。
 貢獻程式碼前請先同意 [CLA](CLA.md)（見 [CONTRIBUTING.md](CONTRIBUTING.md)）。名稱與標誌不隨程式碼授權（[TRADEMARKS.md](TRADEMARKS.md)）。
@@ -56,8 +57,15 @@
 **English** — From **0.2.0** this project is licensed under **GNU AGPL-3.0-only**: free for everyone, including
 commercial use, subject to the AGPL's obligations (if you distribute it, or offer a **modified version** to users over a
 network, you must provide the Corresponding Source). Patterns and bead work **made with** the tool are not covered.
-If you cannot meet those obligations, a [Commercial License](COMMERCIAL-LICENSE.md) is available. Palette data stays
-MIT. Releases up to 0.1.x remain MIT. Contributions require the [CLA](CLA.md). Names and logos are not licensed.
+If you cannot meet those obligations, a [closed-source integration license](COMMERCIAL-LICENSE.md) is quoted separately.
+A **¥6 buyout** official convenience pack (official installer, update channel, asset pack, and a personal/small-business
+commercial-use certificate) is also described there: it buys convenience, not permission to use the software commercially
+(the AGPL already allows that). Payment and contact details that are not yet published are left as placeholders.
+The product offers only tool capability, official convenience packs, original patterns and pixel templates, and creator
+revenue share if later offered. It does **not** preinstall or sell unlicensed retro-game ROMs or third-party character
+assets. User previews load only in the browser and are **never stored on our servers**. See
+[docs/COPYRIGHT-AND-UGC.md](docs/COPYRIGHT-AND-UGC.md) for the boundary, UGC notice and takedown process.
+Palette data stays MIT. Releases up to 0.1.x remain MIT. Contributions require the [CLA](CLA.md). Names and logos are not licensed.
 
 ---
 
