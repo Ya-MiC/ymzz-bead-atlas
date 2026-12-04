@@ -22,6 +22,7 @@ import { ServiceSection } from './ServiceSection.tsx'
 import { Hero } from './Hero.tsx'
 import { useSettings } from '../engine/vectorize/store.ts'
 import { activeEndpointHost } from '../engine/vectorize/endpoint.ts'
+import { COMMERCIAL_URL, COPYRIGHT_URL, REPO } from '../download/links.ts'
 
 type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; at: string } | { kind: 'error'; message: string }
 
@@ -381,8 +382,16 @@ export function App() {
       <footer className="site-footer">
         <span>{t('app.name')} · 晏铭湛箴</span>
         <span>
-          <a href="https://github.com/Ya-MiC/ymzz-bead-atlas" target="_blank" rel="noreferrer noopener">
+          <a href={REPO} target="_blank" rel="noreferrer noopener">
             {t('footer.license')}
+          </a>
+          {' · '}
+          <a href={COMMERCIAL_URL} target="_blank" rel="noreferrer noopener" data-testid="footer-commercial">
+            {t('footer.commercial')}
+          </a>
+          {' · '}
+          <a href={COPYRIGHT_URL} target="_blank" rel="noreferrer noopener" data-testid="footer-copyright">
+            {t('footer.copyright')}
           </a>
           {' · '}
           <button type="button" className="link-btn" aria-expanded={vecOpen} aria-controls="vectorize" onClick={() => setVecOpen((o) => !o)} data-testid="vec-open" hidden={Boolean(session)}>

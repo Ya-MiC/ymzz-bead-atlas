@@ -229,6 +229,8 @@ export const appZhCN = {
   'privacy': '你的照片只在本浏览器里处理，本网站不会把照片发送到任何服务器。作品保存在你的设备上，可以随时导出或删除。',
   'footer.trademark': 'MARD、Hama、Perler、Artkal 等为各自权利人的商标，这里只用来标明色号相容，与这些品牌无关。色值是屏幕参考值。',
   'footer.license': '开源：AGPL-3.0 · 源代码',
+  'footer.commercial': '商业授权',
+  'footer.copyright': '版权、UGC 与下架',
 }
 
 export type AppKey = keyof typeof appZhCN
@@ -461,6 +463,8 @@ export const appZhHant: AppDict = {
   'privacy': '你的照片只在本瀏覽器裡處理，本網站不會把照片傳送到任何伺服器。作品儲存在你的裝置上，可以隨時匯出或刪除。',
   'footer.trademark': 'MARD、Hama、Perler、Artkal 等為各自權利人的商標，這裡只用來標明色號相容，與這些品牌無關。色值是螢幕參考值。',
   'footer.license': '開源：AGPL-3.0 · 原始碼',
+  'footer.commercial': '商業授權',
+  'footer.copyright': '版權、UGC 與下架',
 }
 
 export const appEn: AppDict = {
@@ -690,4 +694,6 @@ export const appEn: AppDict = {
   'privacy': 'Your photos are processed only in this browser; this site never sends them to any server. Patterns are saved on your device and can be exported or deleted at any time.',
   'footer.trademark': 'MARD, Hama, Perler, Artkal and others are trademarks of their owners, used here only to name compatible colour codes; this site is not affiliated with them. Colours are screen references.',
   'footer.license': 'Open source: AGPL-3.0 · Source',
+  'footer.commercial': 'Commercial license',
+  'footer.copyright': 'Copyright, UGC and takedown',
 }
