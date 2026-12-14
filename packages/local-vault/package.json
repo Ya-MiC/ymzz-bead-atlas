@@ -14,6 +14,6 @@
     "idb": "8.0.4"
   },
   "devDependencies": {
-    "fake-indexeddb": "6.2.8"
+    "fake-indexeddb": "6.2.9"
   }
 }
